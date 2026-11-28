@@ -341,13 +341,13 @@
     import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
-        apiKey: "এখানে_আপনার_API_KEY_বসান",
+        apiKey: "AIzaSyBZM3gK-kOw4dsVCF3se25dw6KBmsev6iM",
         authDomain: "my-friend-64dd1.firebaseapp.com",
         databaseURL: "https://my-friend-64dd1-default-rtdb.firebaseio.com",
         projectId: "my-friend-64dd1",
-        storageBucket: "my-friend-64dd1.appspot.com",
-        messagingSenderId: "এখানে_SENDER_ID_বসান",
-        appId: "এখানে_APP_ID_বসান"
+        storageBucket: "my-friend-64dd1.firebasestorage.app",
+        messagingSenderId: "500394479003",
+        appId: "1:500394479003:web:263a0314c31540b484253e"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -467,7 +467,6 @@
         }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
     };
 
-    // অ্যাডমিন সব পাবলিক ও প্রাইভেট মেসেজ দেখতে পাবে (কোনো ফিল্টার ছাড়া)
     onValue(chatRef, (snapshot) => {
         const msgBox = document.getElementById('messages');
         msgBox.innerHTML = "";
