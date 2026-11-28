@@ -12,26 +12,32 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #eef2f7;
             margin: 0;
-            padding: 12px;
+            padding: 8px;
+            min-height: 100dvh;
             display: flex;
             justify-content: center;
+            align-items: flex-start;
         }
         .admin-box {
             background: #ffffff;
             width: 100%;
             max-width: 520px;
+            height: auto;
             border-radius: 14px;
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
         .admin-header {
             background: #1a73e8;
             color: #ffffff;
-            padding: 14px 16px;
+            padding: 13px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
+            flex-shrink: 0;
         }
         .admin-header h2 {
             margin: 0;
@@ -51,6 +57,7 @@
             grid-template-columns: repeat(4, 1fr);
             background: #f1f5f9;
             border-bottom: 1px solid #cbd5e1;
+            flex-shrink: 0;
         }
         .top-tab {
             border: none;
@@ -69,16 +76,18 @@
         }
         .tab-content {
             display: none;
-            padding: 15px;
+            padding: 12px;
+            flex-direction: column;
         }
         .tab-content.active {
-            display: block;
+            display: flex;
         }
         .chat-toolbar {
             display: flex;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             align-items: center;
+            flex-shrink: 0;
         }
         .chat-toolbar input {
             flex: 1;
@@ -99,7 +108,8 @@
             white-space: nowrap;
         }
         .feed-box {
-            max-height: 360px;
+            height: 360px;
+            max-height: 55dvh;
             overflow-y: auto;
             border: 1px solid #e2e8f0;
             border-radius: 10px;
@@ -108,7 +118,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
         .feed-item {
             background: #ffffff;
@@ -173,6 +183,7 @@
         .send-row {
             display: flex;
             gap: 8px;
+            flex-shrink: 0;
         }
         .send-row input {
             flex: 1;
@@ -195,7 +206,7 @@
             font-size: 14px;
             font-weight: bold;
             color: #1e293b;
-            margin: 10px 0 8px;
+            margin: 8px 0 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -289,7 +300,6 @@
         <button class="top-tab" data-tab="friendsList" onclick="switchAdminTab('friendsList')">Friends List</button>
     </div>
 
-    <!-- Tab 1: Live Chat -->
     <div id="tab-liveChat" class="tab-content active">
         <div class="chat-toolbar">
             <input type="text" id="adminSenderName" value="Mostakim (Admin)" placeholder="অ্যাডমিন নাম...">
@@ -306,7 +316,6 @@
         </div>
     </div>
 
-    <!-- Tab 2: Registrations (loginRequests + friends) -->
     <div id="tab-registrations" class="tab-content">
         <div class="section-title">
             <span>নতুন রেজিস্ট্রেশন ও কোড অনুরোধ (loginRequests)</span>
@@ -325,7 +334,6 @@
         </div>
     </div>
 
-    <!-- Tab 3: Code and Blocks -->
     <div id="tab-blocks" class="tab-content">
         <div class="support-note">
             ব্লক করা ইউজারদের সাপোর্ট ইমেইল নির্ধারিত আছে: <strong>chatmyfriend00@gmail.com</strong>
@@ -346,7 +354,6 @@
         </div>
     </div>
 
-    <!-- Tab 4: Friends List (Manual saved directory) -->
     <div id="tab-friendsList" class="tab-content">
         <div class="form-group">
             <label>Friend's name:</label>
@@ -520,7 +527,6 @@
         remove(ref(db, 'savedFriendsDirectory/' + key));
     };
 
-    // Listen to chats
     onValue(chatRef, (snap) => {
         const feedEl = document.getElementById('adminChatFeed');
         feedEl.innerHTML = "";
@@ -560,7 +566,6 @@
         feedEl.scrollTop = feedEl.scrollHeight;
     });
 
-    // Listen to loginRequests
     onValue(requestsRef, (snap) => {
         const listEl = document.getElementById('loginRequestsList');
         const countEl = document.getElementById('reqCount');
@@ -609,7 +614,6 @@
         });
     });
 
-    // Listen to friends (registered users)
     onValue(friendsRef, (snap) => {
         const listEl = document.getElementById('registeredFriendsList');
         const countEl = document.getElementById('regFriendsCount');
@@ -655,7 +659,6 @@
         });
     });
 
-    // Listen to blockedUsers
     onValue(blockedRef, (snap) => {
         const listEl = document.getElementById('blockedUsersList');
         const countEl = document.getElementById('blockedCount');
@@ -697,7 +700,6 @@
         });
     });
 
-    // Listen to savedFriendsDirectory
     onValue(savedDirRef, (snap) => {
         const listEl = document.getElementById('savedFriendsDir');
         const countEl = document.getElementById('savedDirCount');
