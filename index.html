@@ -1,99 +1,653 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Friend Chat</title>
-  <style>
-    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f4f6f9; }
-    .chat-box { max-width: 600px; margin: auto; background: #fff; padding: 16px; border-radius: 10px; }
-    .messages { max-height: 360px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
-    .msg { padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; background: #f1f5f9; }
-    .msg.private { background: #fef3c7; border-left: 4px solid #d97706; }
-    .meta { font-size: 12px; color: #475569; margin-bottom: 4px; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    select, input, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
-    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্রেন্ড লগইন ও চ্যাট</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #1a73e8;
+            color: #ffffff;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 15px;
+            gap: 8px;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .login-screen, .blocked-screen {
+            padding: 24px 20px;
+        }
+        .blocked-screen {
+            display: none;
+            text-align: center;
+        }
+        .blocked-screen h3 {
+            margin-top: 0;
+            color: #b71c1c;
+            margin-bottom: 10px;
+        }
+        .blocked-screen p {
+            color: #444;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .mail-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .mail-box a {
+            color: #1a73e8;
+            font-weight: bold;
+            text-decoration: none;
+            word-break: break-all;
+        }
+        .login-screen h3 {
+            margin-top: 0;
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 18px;
+        }
+        .input-group {
+            margin-bottom: 13px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .btn {
+            width: 100%;
+            padding: 11px;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .btn-secondary {
+            background: #0d9488;
+        }
+        .otp-section {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #ccc;
+        }
+        .info-msg {
+            color: #0f766e;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .error-msg {
+            color: #d32f2f;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+        .chat-screen {
+            display: none;
+            flex-direction: column;
+            height: 84vh;
+        }
+        .target-bar {
+            background: #eef4ff;
+            padding: 8px 12px;
+            border-bottom: 1px solid #d6e4ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .target-bar label {
+            font-weight: bold;
+            color: #1e3a8a;
+            white-space: nowrap;
+        }
+        .target-bar select {
+            flex: 1;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #93c5fd;
+            background: #ffffff;
+            font-size: 12px;
+            color: #111827;
+        }
+        .messages {
+            flex: 1;
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f5f7fb;
+        }
+        .msg {
+            background: #ffffff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            max-width: 85%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            word-wrap: break-word;
+            align-self: flex-start;
+        }
+        .msg.admin-msg {
+            background: #e8f0fe;
+            border-left: 3px solid #1a73e8;
+        }
+        .msg.private-msg {
+            background: #fffbeb;
+            border-left: 3px solid #d97706;
+        }
+        .msg .sender {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 4px;
+        }
+        .dm-pill {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+        .msg .text {
+            font-size: 14px;
+            color: #222;
+            line-height: 1.4;
+        }
+        .msg audio {
+            width: 210px;
+            max-width: 100%;
+            height: 36px;
+            margin-top: 4px;
+        }
+        .voice-status {
+            font-size: 12px;
+            color: #b71c1c;
+            font-weight: bold;
+            padding: 0 12px 6px;
+            background: #ffffff;
+            min-height: 16px;
+        }
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            gap: 6px;
+            align-items: center;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 10px 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 0;
+        }
+        .mic-btn {
+            padding: 10px 11px;
+            background: #0d9488;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .mic-btn.recording {
+            background: #d32f2f;
+        }
+        .send-btn {
+            padding: 10px 13px;
+            background: #1a73e8;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body>
-  <div class="chat-box">
-    <h3>Friend Live Chat</h3>
 
-    <!-- বর্তমান লগইন করা ফ্রেন্ডের পরিচয় -->
-    <div style="margin-bottom: 10px;">
-      <label>আপনার নাম/ID: </label>
-      <input type="text" id="currentUser" value="Sea (ID-9101)" />
+<div class="box">
+    <div id="blockedScreen" class="blocked-screen">
+        <h3>আপনার অ্যাক্সেস বন্ধ করা হয়েছে</h3>
+        <p>নিরাপত্তা বা অ্যাডমিন নিয়ন্ত্রণের কারণে এই অ্যাকাউন্ট থেকে চ্যাট অ্যাক্সেস সাময়িকভাবে বন্ধ রাখা হয়েছে।</p>
+        <div class="mail-box">
+            অ্যাক্সেস পেতে মেইল করুন:<br>
+            <a id="adminMailLink" href="mailto:admin@example.com?subject=Chat%20Access%20Request">admin@example.com</a>
+        </div>
     </div>
 
-    <!-- মেসেজ লিস্ট -->
-    <div class="messages" id="messagesList"></div>
+    <div id="loginScreen" class="login-screen">
+        <h3>ফ্রেন্ড লগইন</h3>
 
-    <!-- মেসেজ পাঠানোর অংশ -->
-    <div class="controls">
-      <select id="recipientSelect">
-        <option value="all">সবার জন্য (Public)</option>
-        <option value="Abu (ID-0960)">Abu (ID-0960) - Private</option>
-        <option value="Mr.X">Mr.X - Private</option>
-      </select>
+        <div class="input-group">
+            <label>আপনার নাম *:</label>
+            <input type="text" id="loginName" placeholder="নাম লিখুন...">
+        </div>
 
-      <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." style="flex: 1;" />
-      <button onclick="sendMessage()">Send</button>
+        <div class="input-group">
+            <label>মোবাইল নম্বর *:</label>
+            <input type="tel" id="loginPhone" placeholder="017xxxxxxxx">
+        </div>
+
+        <div class="input-group">
+            <label>পাসওয়ার্ড *:</label>
+            <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন...">
+        </div>
+
+        <button class="btn btn-secondary" onclick="requestOtpCode()">ভেরিফিকেশন কোড পাঠান</button>
+
+        <div id="otpSection" class="otp-section">
+            <div class="input-group">
+                <label>৬ সংখ্যার কোড লিখুন *:</label>
+                <input type="text" id="otpInput" maxlength="6" placeholder="যেমন: 482910" onkeypress="if(event.key==='Enter') verifyAndLogin()">
+            </div>
+            <button class="btn" onclick="verifyAndLogin()">কোড যাচাই ও প্রবেশ করুন</button>
+        </div>
+
+        <div id="statusMsg" class="info-msg"></div>
+        <div id="loginError" class="error-msg"></div>
     </div>
-  </div>
 
-  <script>
-    // উদাহরণস্বরূপ মেসেজ অ্যারে (আপনার ডাটাবেসের রিয়েল-টাইম লিস্ট দিয়ে এটি বদলাবেন)
-    let allMessages = [
-      { sender: "Mr.X", to: "all", text: "Hello সবাইকে!" },
-      { sender: "Sea (ID-9101)", to: "Abu (ID-0960)", text: "আবু, চল আলাদা কথা বলি।" },
-      { sender: "Abu (ID-0960)", to: "Sea (ID-9101)", text: "হ্যাঁ বলো, কেউ দেখছে তো না?" }
-    ];
+    <div id="chatScreen" class="chat-screen">
+        <div class="header">
+            <span id="welcomeUser">লাইভ চ্যাট</span>
+            <button class="logout-btn" onclick="handleLogout()">লগআউট</button>
+        </div>
 
-    function canUserSeeMessage(msg, currentUser) {
-      if (!msg.to || msg.to === "all") return true;
-      return msg.sender === currentUser || msg.to === currentUser;
+        <div class="target-bar">
+            <label for="recipientSelect">পাঠানোর ধরন:</label>
+            <select id="recipientSelect">
+                <option value="all">সবার জন্য (Public Group)</option>
+            </select>
+        </div>
+
+        <div class="messages" id="messages">
+            <p style="text-align:center; color:#777; font-size:13px;">মেসেজ লোড হচ্ছে...</p>
+        </div>
+
+        <div id="voiceStatus" class="voice-status"></div>
+
+        <div class="input-area">
+            <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button id="micBtn" class="mic-btn" onclick="toggleVoiceRecord()">ভয়েস</button>
+            <button class="send-btn" onclick="sendMessage()">পাঠান</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, push, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "এখানে_আপনার_API_KEY_বসান",
+        authDomain: "my-friend-64dd1.firebaseapp.com",
+        databaseURL: "https://my-friend-64dd1-default-rtdb.firebaseio.com",
+        projectId: "my-friend-64dd1",
+        storageBucket: "my-friend-64dd1.appspot.com",
+        messagingSenderId: "এখানে_SENDER_ID_বসান",
+        appId: "এখানে_APP_ID_বসান"
+    };
+
+    const FRIEND_PASSCODE = "1234";
+    const ADMIN_EMAIL = "your-email@example.com";
+    const MAX_VOICE_SECONDS = 8;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const chatRef = ref(db, 'chats');
+    const friendsRef = ref(db, 'friends');
+    const requestsRef = ref(db, 'loginRequests');
+
+    let currentFriendName = "";
+    let currentFriendPhone = "";
+    let currentUserId = "";
+    let generatedCode = "";
+    let isBlocked = false;
+
+    // পরিচিত ফ্রেন্ডদের তালিকা (friends, loginRequests ও chats থেকে সংগ্রহ)
+    const knownUsersMap = new Map();
+    let latestChatSnapshot = null;
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recordTimer = null;
+    let secondsLeft = MAX_VOICE_SECONDS;
+
+    function setupAdminMailLink(userId, phone) {
+        const linkEl = document.getElementById('adminMailLink');
+        const subject = encodeURIComponent(`চ্যাট অ্যাক্সেস অনুরোধ (${userId || phone || 'Friend'})`);
+        const body = encodeURIComponent(`আসসালামু আলাইকুম,\nআমার চ্যাট অ্যাক্সেস চালু করার অনুরোধ করছি।\nID: ${userId || 'N/A'}\nমোবাইল: ${phone || 'N/A'}`);
+        linkEl.href = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
+        linkEl.textContent = ADMIN_EMAIL;
     }
 
-    function renderUserMessages() {
-      const currentUser = document.getElementById("currentUser").value.trim();
-      const container = document.getElementById("messagesList");
-      container.innerHTML = "";
-
-      const visibleMessages = allMessages.filter(msg => canUserSeeMessage(msg, currentUser));
-
-      visibleMessages.forEach(msg => {
-        const isPrivate = msg.to && msg.to !== "all";
-        const div = document.createElement("div");
-        div.className = "msg" + (isPrivate ? " private" : "");
-        div.innerHTML = `
-          <div class="meta">
-            <strong>${msg.sender}</strong>
-            ${isPrivate ? ` → <em>${msg.to} (Private)</em>` : " → <em>Everyone</em>"}
-          </div>
-          <div>${msg.text}</div>
-        `;
-        container.appendChild(div);
-      });
+    function normalizePhone(phone) {
+        return phone ? String(phone).replace(/[\s-]/g, "") : "";
     }
 
-    function sendMessage() {
-      const sender = document.getElementById("currentUser").value.trim() || "Guest";
-      const to = document.getElementById("recipientSelect").value;
-      const input = document.getElementById("msgInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const newMsg = { sender, to, text, time: Date.now() };
-      allMessages.push(newMsg);
-
-      // এখানে আপনার ডাটাবেসে (যেমন Firebase/Supabase) newMsg সেভ করার কোড যুক্ত করুন
-      input.value = "";
-      renderUserMessages();
+    function generateUserId(phone) {
+        const clean = normalizePhone(phone);
+        return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
     }
 
-    document.getElementById("currentUser").addEventListener("input", renderUserMessages);
-    renderUserMessages();
-  </script>
-</body>
-</html>
+    function formatDisplayName(name, userId) {
+        return userId ? `${name} (${userId})` : name;
+    }
+
+    function isValidPhone(phone) {
+        return /^(?:\+?88)?01[3-9]\d{8}$/.test(normalizePhone(phone));
+    }
+
+    function registerKnownUser(name, phone, userId) {
+        const cleanPhone = normalizePhone(phone);
+        const uid = userId || generateUserId(cleanPhone);
+        if (!uid) return;
+        if (currentUserId && uid === currentUserId) return; // নিজেকে তালিকা থেকে বাদ রাখি
+
+        const cleanName = (name || "Friend").trim();
+        knownUsersMap.set(uid, {
+            userId: uid,
+            name: cleanName,
+            label: `${cleanName} (${uid}) - প্রাইভেট`
+        });
+        refreshRecipientDropdown();
+    }
+
+    function refreshRecipientDropdown() {
+        const select = document.getElementById('recipientSelect');
+        if (!select) return;
+        const previousVal = select.value;
+
+        select.innerHTML = `<option value="all">সবার জন্য (Public Group)</option>`;
+
+        const sorted = Array.from(knownUsersMap.values()).sort((a, b) =>
+            a.name.localeCompare(b.name, 'bn')
+        );
+
+        sorted.forEach((u) => {
+            if (currentUserId && u.userId === currentUserId) return;
+            const opt = document.createElement('option');
+            opt.value = u.userId;
+            opt.textContent = u.label;
+            select.appendChild(opt);
+        });
+
+        if (previousVal && Array.from(select.options).some(o => o.value === previousVal)) {
+            select.value = previousVal;
+        }
+    }
+
+    function getSelectedRecipient() {
+        const select = document.getElementById('recipientSelect');
+        if (!select || select.value === "all") {
+            return { to: "all", toLabel: "Everyone" };
+        }
+        const targetUid = select.value;
+        const info = knownUsersMap.get(targetUid);
+        return {
+            to: targetUid,
+            toLabel: info ? `${info.name} (${info.userId})` : targetUid
+        };
+    }
+
+    function canCurrentUserSeeMessage(m) {
+        // পাবলিক মেসেজ বা অ্যাডমিন ব্রডকাস্ট সবাই দেখবে
+        if (!m.to || m.to === "all" || m.isAdmin) {
+            return true;
+        }
+        if (!currentUserId && !currentFriendPhone) {
+            return false;
+        }
+        const myCleanPhone = normalizePhone(currentFriendPhone);
+        const msgSenderPhone = normalizePhone(m.phone);
+
+        const isSender =
+            (currentUserId && m.userId === currentUserId) ||
+            (myCleanPhone && msgSenderPhone && myCleanPhone === msgSenderPhone);
+
+        const isReceiver =
+            (currentUserId && m.to === currentUserId) ||
+            (currentFriendName && currentUserId && m.to === formatDisplayName(currentFriendName, currentUserId));
+
+        return Boolean(isSender || isReceiver);
+    }
+
+    function applyBlockedState(blocked, userId = "", phone = "") {
+        isBlocked = blocked;
+        setupAdminMailLink(userId || currentUserId, phone || currentFriendPhone);
+
+        if (blocked) {
+            sessionStorage.removeItem("loggedInFriendData");
+            document.getElementById('chatScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('blockedScreen').style.display = 'block';
+        } else {
+            document.getElementById('blockedScreen').style.display = 'none';
+            if (!currentFriendPhone) {
+                document.getElementById('loginScreen').style.display = 'block';
+            }
+        }
+    }
+
+    function watchPhoneBlockStatus(phone, userId) {
+        const cleanPhone = normalizePhone(phone);
+        onValue(ref(db, 'blockedUsers/' + cleanPhone), (snap) => {
+            if (snap.exists()) {
+                const blockedId = userId || generateUserId(cleanPhone);
+                currentFriendPhone = "";
+                currentFriendName = "";
+                currentUserId = "";
+                applyBlockedState(true, blockedId, cleanPhone);
+            } else if (isBlocked) {
+                applyBlockedState(false);
+            }
+        });
+    }
+
+    onValue(friendsRef, (snap) => {
+        if (!snap.exists()) return;
+        snap.forEach((child) => {
+            const d = child.val();
+            registerKnownUser(d.name, d.phone, d.userId);
+        });
+    });
+
+    onValue(requestsRef, (snap) => {
+        if (!snap.exists()) return;
+        snap.forEach((child) => {
+            const r = child.val();
+            registerKnownUser(r.name, r.phone || child.key, r.userId);
+        });
+    });
+
+    setupAdminMailLink("", "");
+
+    const savedSession = sessionStorage.getItem("loggedInFriendData");
+    if (savedSession) {
+        const parsed = JSON.parse(savedSession);
+        const cleanPhone = normalizePhone(parsed.phone);
+        const uid = parsed.userId || generateUserId(cleanPhone);
+
+        get(ref(db, 'blockedUsers/' + cleanPhone)).then((snap) => {
+            if (snap.exists()) {
+                applyBlockedState(true, uid, cleanPhone);
+            } else {
+                showChat(parsed.name, cleanPhone, uid);
+                watchPhoneBlockStatus(cleanPhone, uid);
+            }
+        });
+    }
+
+    window.requestOtpCode = async function() {
+        const name = document.getElementById('loginName').value.trim();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+        const errDiv = document.getElementById('loginError');
+        const statusDiv = document.getElementById('statusMsg');
+
+        errDiv.textContent = "";
+        statusDiv.textContent = "";
+
+        if (!name) {
+            errDiv.textContent = "দয়া করে আপনার নাম লিখুন!";
+            return;
+        }
+        if (!phone || !isValidPhone(phone)) {
+            errDiv.textContent = "সঠিক ১১ সংখ্যার মোবাইল নম্বর (017xxxxxxxx) লিখুন!";
+            return;
+        }
+        if (pass !== FRIEND_PASSCODE) {
+            errDiv.textContent = "পাসওয়ার্ড সঠিক নয়!";
+            return;
+        }
+
+        const cleanPhone = normalizePhone(phone);
+        const uid = generateUserId(cleanPhone);
+        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+
+        if (blockSnap.exists()) {
+            applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
+
+        generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+        set(ref(db, 'loginRequests/' + cleanPhone), {
+            name: name,
+            userId: uid,
+            phone: cleanPhone,
+            code: generatedCode,
+            requestedAt: Date.now()
+        }).then(() => {
+            document.getElementById('otpSection').style.display = 'block';
+            statusDiv.textContent = `ভেরিফিকেশন কোড তৈরি হয়েছে (${uid})। অনুমোদিত কোডটি নিচে লিখে যাচাই করুন।`;
+        }).catch((err) => {
+            errDiv.textContent = "কোড পাঠানো যায়নি: " + err.message;
+        });
+    };
+
+    window.verifyAndLogin = async function() {
+        const name = document.getElementById('loginName').value.trim();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+        const enteredCode = document.getElementById('otpInput').value.trim();
+        const errDiv = document.getElementById('loginError');
+
+        if (!name || !isValidPhone(phone) || pass !== FRIEND_PASSCODE) {
+            errDiv.textContent = "আগে সঠিক নাম, মোবাইল নম্বর এবং পাসওয়ার্ড দিন!";
+            return;
+        }
+
+        const cleanPhone = normalizePhone(phone);
+        const uid = generateUserId(cleanPhone);
+        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+
+        if (blockSnap.exists()) {
+            applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
+
+        if (!generatedCode || enteredCode !== generatedCode) {
+            errDiv.textContent = "ভেরিফিকেশন কোড সঠিক নয়!";
+            return;
+        }
+
+        sessionStorage.setItem("loggedInFriendData", JSON.stringify({
+            name: name,
+            phone: cleanPhone,
+            userId: uid
+        }));
+
+        showChat(name, cleanPhone, uid);
+        watchPhoneBlockStatus(cleanPhone, uid);
+    };
+
+    function showChat(name, phone, userId) {
+        currentFriendName = name;
+        currentFriendPhone = phone;
+        currentUserId = userId;
+        knownUsersMap.delete(userId);
+        refreshRecipientDropdown();
+        document.getElementById('blockedScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('chatScreen').style.display = 'flex';
+        document.getElementById('welcomeUser').textContent = `${name} (${userId})`;
+        if (latestChatSnapshot) {
+            renderMessagesFromSnapshot(latestChatSnapshot);
+        }
+    }
+
+    window.handleLogout = function() {
+        sessionStorage.removeItem("loggedInFriendData");
+        currentFriendName = "";
+        currentFriendPhone = "";
+        currentUserId = "";
+        generatedCode = "";
+        document.getElementById('loginPass').value = '';
+        document.getElementById('otpInput').value = '';
+        document.getElementById('otpSection').style.display = 'none';
+        document.getElementById('statusMsg').textContent = '';
+        document.getElementById('loginError').textContent = '';
+        document.getElementById('chatScreen').style.display = 'none';
+        document.getElementById('loginScreen
