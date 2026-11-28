@@ -392,7 +392,8 @@
 
     const FRIEND_PASSCODE = "1234";
     const ADMIN_EMAIL = "your-email@example.com";
-    const MAX_VOICE_SECONDS = 8;
+    const MAX_VOICE_SECONDS = 20;
+    const MAX_VOICE_BYTES = 1200000;
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -406,7 +407,7 @@
     let generatedCode = "";
     let isBlocked = false;
 
-    let activeWindow = "all"; // "all" or target userId like "ID-1234"
+    let activeWindow = "all";
     const knownUsersMap = new Map();
     const unreadMap = new Map();
     let latestChatSnapshot = null;
@@ -546,7 +547,7 @@
             return msgSenderId;
         }
 
-        return null; // Not for this user
+        return null;
     }
 
     function applyBlockedState(blocked, userId = "", phone = "") {
@@ -805,8 +806,8 @@
                     stream.getTracks().forEach(t => t.stop());
 
                     const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-                    if (blob.size > 450000) {
-                        statusEl.textContent = "ভয়েস নোট বড় হয়ে গেছে, আরও ছোট করে বলুন।";
+                    if (blob.size > MAX_VOICE_BYTES) {
+                        statusEl.textContent = "ভয়েস নোট খুব বড় হয়ে গেছে, একটু ছোট করে বলুন।";
                         return;
                     }
 
@@ -907,7 +908,6 @@
             }
         });
 
-        // Update unread badges for non-active windows
         windowCounts.forEach((totalInWin, winKey) => {
             if (winKey !== activeWindow) {
                 const prevSeen = unreadMap.get(winKey + "_seen") || 0;
