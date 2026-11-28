@@ -28,6 +28,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            position: relative;
         }
         .header {
             background: #1a73e8;
@@ -172,6 +173,7 @@
             font-size: 13px;
             text-align: center;
             margin-top: 10px;
+            line-height: 1.4;
         }
         .error-msg {
             color: #d32f2f;
@@ -179,6 +181,63 @@
             text-align: center;
             margin-top: 10px;
             min-height: 18px;
+            line-height: 1.4;
+        }
+        /* ইন-অ্যাপ কোড নোটিফিকেশন ব্যানার */
+        .code-notif-banner {
+            display: none;
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-left: 5px solid #059669;
+            border-radius: 10px;
+            padding: 11px 12px;
+            margin-top: 12px;
+            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.14);
+        }
+        .code-notif-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #065f46;
+            margin-bottom: 6px;
+        }
+        .code-notif-close {
+            background: transparent;
+            border: none;
+            color: #065f46;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .code-notif-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .code-value {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #064e3b;
+            background: #ffffff;
+            padding: 5px 10px;
+            border-radius: 7px;
+            border: 1px dashed #10b981;
+        }
+        .code-action-btn {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 7px 11px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
         }
         .chat-screen {
             display: none;
@@ -445,6 +504,17 @@
 
         <button id="authSubmitBtn" class="btn btn-secondary" onclick="requestOtpCode()">ভেরিফিকেশন কোড পাঠান</button>
 
+        <div id="codeNotifBanner" class="code-notif-banner">
+            <div class="code-notif-top">
+                <span>🔔 নতুন ভেরিফিকেশন কোড নোটিফিকেশন</span>
+                <button type="button" class="code-notif-close" onclick="dismissCodeNotif()" title="বন্ধ করুন">×</button>
+            </div>
+            <div class="code-notif-body">
+                <span id="notifCodeValue" class="code-value">------</span>
+                <button type="button" class="code-action-btn" onclick="applyNotifCode()">কোড বসান ও কপি করুন</button>
+            </div>
+        </div>
+
         <div id="otpSection" class="otp-section">
             <div class="input-group">
                 <label>৬ সংখ্যার কোড লিখুন *:</label>
@@ -527,6 +597,7 @@
     let currentUserId = "";
     let generatedCode = "";
     let isBlocked = false;
+    let codeListenerUnsub = null;
 
     let activeWindow = "all";
     const knownUsersMap = new Map();
@@ -561,6 +632,51 @@
         return /^(?:\+?88)?01[3-9]\d{8}$/.test(normalizePhone(phone));
     }
 
+    function showCodeNotification(code) {
+        if (!code) return;
+        const banner = document.getElementById('codeNotifBanner');
+        const valEl = document.getElementById('notifCodeValue');
+        valEl.textContent = code;
+        banner.style.display = 'block';
+        playChimeTone(true);
+    }
+
+    window.dismissCodeNotif = function() {
+        document.getElementById('codeNotifBanner').style.display = 'none';
+    };
+
+    window.applyNotifCode = function() {
+        const code = document.getElementById('notifCodeValue').textContent.trim();
+        if (!code || code === "------") return;
+        document.getElementById('otpInput').value = code;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(() => {});
+        }
+        document.getElementById('statusMsg').textContent = `কোড (${code}) বসানো হয়েছে ও কপি করা হয়েছে।`;
+    };
+
+    function watchCodeForPhone(cleanPhone) {
+        if (typeof codeListenerUnsub === "function") {
+            codeListenerUnsub();
+            codeListenerUnsub = null;
+        }
+        const reqItemRef = ref(db, 'loginRequests/' + cleanPhone);
+        codeListenerUnsub = onValue(reqItemRef, async (snap) => {
+            if (!snap.exists()) return;
+            const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+            if (blockSnap.exists()) {
+                document.getElementById('codeNotifBanner').style.display = 'none';
+                applyBlockedState(true, generateUserId(cleanPhone), cleanPhone);
+                return;
+            }
+            const data = snap.val() || {};
+            if (data.code && !currentFriendPhone) {
+                generatedCode = String(data.code);
+                showCodeNotification(generatedCode);
+            }
+        });
+    }
+
     window.switchAuthMode = function(mode) {
         authMode = mode;
         document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
@@ -569,6 +685,7 @@
         document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'ভেরিফিকেশন কোড পাঠান' : 'রেজিস্ট্রেশন ও কোড পাঠান';
         document.getElementById('loginError').textContent = '';
         document.getElementById('statusMsg').textContent = '';
+        dismissCodeNotif();
         updateGeneratedIdPreview();
     };
 
@@ -885,9 +1002,16 @@
             const uid = parsed.userId || generateUserId(cleanPhone);
 
             if (cleanPhone && parsed.name) {
-                get(ref(db, 'blockedUsers/' + cleanPhone)).then((snap) => {
-                    if (snap.exists()) {
+                Promise.all([
+                    get(ref(db, 'blockedUsers/' + cleanPhone)),
+                    get(ref(db, 'friends/' + cleanPhone))
+                ]).then(([blockSnap, friendSnap]) => {
+                    if (blockSnap.exists()) {
                         applyBlockedState(true, uid, cleanPhone);
+                    } else if (!friendSnap.exists()) {
+                        localStorage.removeItem(STORAGE_KEY);
+                        sessionStorage.removeItem(STORAGE_KEY);
+                        document.getElementById('loginError').textContent = "রেজিস্ট্রেশন ছাড়া প্রবেশের অনুমতি নেই। আগে রেজিস্ট্রেশন করুন।";
                     } else {
                         const persisted = JSON.stringify({
                             name: parsed.name,
@@ -913,6 +1037,7 @@
 
         errDiv.textContent = "";
         statusDiv.textContent = "";
+        dismissCodeNotif();
 
         if (!name) {
             errDiv.textContent = "দয়া করে আপনার নাম লিখুন!";
@@ -929,23 +1054,39 @@
 
         const cleanPhone = normalizePhone(phone);
         const uid = generateUserId(cleanPhone);
-        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+
+        const [blockSnap, existingFriendSnap] = await Promise.all([
+            get(ref(db, 'blockedUsers/' + cleanPhone)),
+            get(ref(db, 'friends/' + cleanPhone))
+        ]);
 
         if (blockSnap.exists()) {
             applyBlockedState(true, uid, cleanPhone);
             return;
         }
 
+        // ১. একবারের বেশি রেজিস্ট্রেশন না হওয়ার নিয়ম
         if (authMode === "register") {
+            if (existingFriendSnap.exists()) {
+                errDiv.textContent = "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে রেজিস্ট্রেশন করা আছে! একাধিকবার রেজিস্ট্রেশন করা যাবে না। অনুগ্রহ করে 'লগইন' ট্যাবে যান।";
+                return;
+            }
             await set(ref(db, 'friends/' + cleanPhone), {
                 name: name,
                 userId: uid,
                 phone: cleanPhone,
                 registeredAt: Date.now()
             });
+        } else {
+            // ২. রেজিস্ট্রেশন না করলে লগইন/প্রবেশের অনুমতি নেই
+            if (!existingFriendSnap.exists()) {
+                errDiv.textContent = "এই নম্বর দিয়ে কোনো রেজিস্ট্রেশন পাওয়া যায়নি! আগে 'রেজিস্ট্রেশন' ট্যাব থেকে রেজিস্ট্রেশন সম্পন্ন করুন।";
+                return;
+            }
         }
 
         generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+        watchCodeForPhone(cleanPhone);
 
         set(ref(db, 'loginRequests/' + cleanPhone), {
             name: name,
@@ -956,9 +1097,10 @@
             requestedAt: Date.now()
         }).then(() => {
             document.getElementById('otpSection').style.display = 'block';
+            showCodeNotification(generatedCode);
             statusDiv.textContent = authMode === "register"
-                ? `রেজিস্ট্রেশন সম্পন্ন (${uid})! ভেরিফিকেশন কোড নিচে লিখে প্রবেশ করুন।`
-                : `ভেরিফিকেশন কোড তৈরি হয়েছে (${uid})। অনুমোদিত কোডটি নিচে লিখে যাচাই করুন।`;
+                ? `রেজিস্ট্রেশন সম্পন্ন (${uid})! অটো কোড নোটিফিকেশনে পাঠানো হয়েছে।`
+                : `ভেরিফিকেশন কোড (${uid}) নোটিফিকেশনে পাঠানো হয়েছে। কোড যাচাই করে প্রবেশ করুন।`;
         }).catch((err) => {
             errDiv.textContent = "কোড পাঠানো যায়নি: " + err.message;
         });
@@ -971,6 +1113,8 @@
         const enteredCode = document.getElementById('otpInput').value.trim();
         const errDiv = document.getElementById('loginError');
 
+        errDiv.textContent = "";
+
         if (!name || !isValidPhone(phone) || pass !== FRIEND_PASSCODE) {
             errDiv.textContent = "আগে সঠিক নাম, মোবাইল নম্বর এবং পাসওয়ার্ড দিন!";
             return;
@@ -978,10 +1122,19 @@
 
         const cleanPhone = normalizePhone(phone);
         const uid = generateUserId(cleanPhone);
-        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+
+        const [blockSnap, friendSnap] = await Promise.all([
+            get(ref(db, 'blockedUsers/' + cleanPhone)),
+            get(ref(db, 'friends/' + cleanPhone))
+        ]);
 
         if (blockSnap.exists()) {
             applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
+
+        if (!friendSnap.exists()) {
+            errDiv.textContent = "রেজিস্ট্রেশন ছাড়া প্রবেশের অনুমতি নেই! আগে রেজিস্ট্রেশন করুন।";
             return;
         }
 
@@ -990,10 +1143,12 @@
             return;
         }
 
+        const existingData = friendSnap.val() || {};
         await set(ref(db, 'friends/' + cleanPhone), {
             name: name,
             userId: uid,
             phone: cleanPhone,
+            registeredAt: existingData.registeredAt || Date.now(),
             lastLoginAt: Date.now()
         });
 
@@ -1005,6 +1160,7 @@
         localStorage.setItem(STORAGE_KEY, userSessionObj);
         sessionStorage.setItem(STORAGE_KEY, userSessionObj);
 
+        dismissCodeNotif();
         showChat(name, cleanPhone, uid);
         watchPhoneBlockStatus(cleanPhone, uid);
     };
@@ -1037,6 +1193,7 @@
         generatedCode = "";
         activeWindow = "all";
         unreadMap.clear();
+        dismissCodeNotif();
         document.getElementById('loginPass').value = '';
         document.getElementById('otpInput').value = '';
         document.getElementById('otpSection').style.display = 'none';
@@ -1065,9 +1222,17 @@
         const uid = currentUserId || generateUserId(cleanPhone);
         const target = getActiveTargetInfo();
 
-        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+        const [blockSnap, friendSnap] = await Promise.all([
+            get(ref(db, 'blockedUsers/' + cleanPhone)),
+            get(ref(db, 'friends/' + cleanPhone))
+        ]);
+
         if (blockSnap.exists()) {
             applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
+        if (!friendSnap.exists()) {
+            window.handleLogout();
             return;
         }
 
@@ -1130,9 +1295,17 @@
                         const uid = currentUserId || generateUserId(cleanPhone);
                         const target = getActiveTargetInfo();
 
-                        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+                        const [blockSnap, friendSnap] = await Promise.all([
+                            get(ref(db, 'blockedUsers/' + cleanPhone)),
+                            get(ref(db, 'friends/' + cleanPhone))
+                        ]);
+
                         if (blockSnap.exists()) {
                             applyBlockedState(true, uid, cleanPhone);
+                            return;
+                        }
+                        if (!friendSnap.exists()) {
+                            window.handleLogout();
                             return;
                         }
 
