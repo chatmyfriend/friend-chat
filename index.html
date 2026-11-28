@@ -32,11 +32,16 @@
             font-size: 15px;
             gap: 8px;
         }
-        .logout-btn {
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .sound-btn, .logout-btn {
             background: rgba(255,255,255,0.22);
             color: #fff;
             border: none;
-            padding: 5px 10px;
+            padding: 5px 9px;
             border-radius: 6px;
             font-size: 12px;
             cursor: pointer;
@@ -350,7 +355,10 @@
     <div id="chatScreen" class="chat-screen">
         <div class="header">
             <span id="welcomeUser">লাইভ চ্যাট</span>
-            <button class="logout-btn" onclick="handleLogout()">লগআউট</button>
+            <div class="header-actions">
+                <button id="soundBtn" class="sound-btn" onclick="testAndToggleSound()">🔔 সাউন্ড</button>
+                <button class="logout-btn" onclick="handleLogout()">লগআউট</button>
+            </div>
         </div>
 
         <div class="window-tabs" id="windowTabs">
@@ -395,6 +403,9 @@
     const MAX_VOICE_SECONDS = 20;
     const MAX_VOICE_BYTES = 1200000;
 
+    // Short WAV notification chime encoded as Data URI
+    const NOTIFY_AUDIO_SRC = "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE=";
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const chatRef = ref(db, 'chats');
@@ -414,7 +425,10 @@
 
     let isInitialLoad = true;
     const seenMessageKeys = new Set();
-    let audioCtx = null;
+    let soundEnabled = true;
+    const notifyPlayer = new Audio(NOTIFY_AUDIO_SRC);
+    notifyPlayer.preload = "auto";
+    notifyPlayer.volume = 1.0;
 
     let mediaRecorder = null;
     let audioChunks = [];
@@ -422,52 +436,28 @@
     let recordTimer = null;
     let secondsLeft = MAX_VOICE_SECONDS;
 
-    function unlockAudioContext() {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) {
-            audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {});
-        }
-    }
-
-    document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
-    document.addEventListener("keydown", unlockAudioContext, { passive: true });
-
     function playNotificationSound() {
+        if (!soundEnabled) return;
         try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return;
-            if (!audioCtx) {
-                audioCtx = new AudioContextClass();
+            notifyPlayer.currentTime = 0;
+            const p = notifyPlayer.play();
+            if (p && typeof p.catch === "function") {
+                p.catch(() => {});
             }
-            if (audioCtx.state === "suspended") {
-                audioCtx.resume();
-            }
-
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(784, now);
-            osc.frequency.setValueAtTime(1046.5, now + 0.09);
-
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now);
-            osc.stop(now + 0.3);
         } catch (e) {
-            // Ignore audio playback errors if blocked by browser
+            // Ignore playback issues
         }
     }
+
+    window.testAndToggleSound = function() {
+        soundEnabled = true;
+        const btn = document.getElementById('soundBtn');
+        btn.textContent = "🔔 সাউন্ড";
+        try {
+            notifyPlayer.currentTime = 0;
+            notifyPlayer.play();
+        } catch (e) {}
+    };
 
     function setupAdminMailLink(userId, phone) {
         const linkEl = document.getElementById('adminMailLink');
@@ -509,7 +499,6 @@
     }
 
     window.openChatWindow = function(winId) {
-        unlockAudioContext();
         activeWindow = winId;
         unreadMap.set(winId, 0);
         updateWindowBanner();
@@ -680,7 +669,6 @@
     }
 
     window.requestOtpCode = async function() {
-        unlockAudioContext();
         const name = document.getElementById('loginName').value.trim();
         const phone = document.getElementById('loginPhone').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
@@ -729,7 +717,6 @@
     };
 
     window.verifyAndLogin = async function() {
-        unlockAudioContext();
         const name = document.getElementById('loginName').value.trim();
         const phone = document.getElementById('loginPhone').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
@@ -811,7 +798,6 @@
     }
 
     window.sendMessage = async function() {
-        unlockAudioContext();
         const text = document.getElementById('msgInput').value.trim();
         if (!text || !currentFriendName || !currentFriendPhone) return;
 
@@ -844,7 +830,6 @@
     };
 
     window.toggleVoiceRecord = async function() {
-        unlockAudioContext();
         const statusEl = document.getElementById('voiceStatus');
         const micBtn = document.getElementById('micBtn');
 
