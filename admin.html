@@ -10,21 +10,21 @@
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #eef2f7;
+            background-color: #ffffff;
             margin: 0;
-            padding: 8px;
+            padding: 0;
+            width: 100%;
             min-height: 100dvh;
             display: flex;
             justify-content: center;
-            align-items: flex-start;
+            align-items: stretch;
         }
         .admin-box {
             background: #ffffff;
             width: 100%;
-            max-width: 520px;
-            height: auto;
-            border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+            min-height: 100dvh;
+            border-radius: 0;
+            box-shadow: none;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -77,7 +77,9 @@
         .tab-content {
             display: none;
             padding: 12px;
+            flex: 1;
             flex-direction: column;
+            min-height: 0;
         }
         .tab-content.active {
             display: flex;
@@ -108,8 +110,8 @@
             white-space: nowrap;
         }
         .feed-box {
-            height: 280px;
-            max-height: 45dvh;
+            flex: 1;
+            min-height: 220px;
             overflow-y: auto;
             border: 1px solid #e2e8f0;
             border-radius: 10px;
