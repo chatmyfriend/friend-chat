@@ -412,11 +412,62 @@
     const unreadMap = new Map();
     let latestChatSnapshot = null;
 
+    let isInitialLoad = true;
+    const seenMessageKeys = new Set();
+    let audioCtx = null;
+
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
     let recordTimer = null;
     let secondsLeft = MAX_VOICE_SECONDS;
+
+    function unlockAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+        }
+    }
+
+    document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
+    document.addEventListener("keydown", unlockAudioContext, { passive: true });
+
+    function playNotificationSound() {
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(784, now);
+            osc.frequency.setValueAtTime(1046.5, now + 0.09);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } catch (e) {
+            // Ignore audio playback errors if blocked by browser
+        }
+    }
 
     function setupAdminMailLink(userId, phone) {
         const linkEl = document.getElementById('adminMailLink');
@@ -458,6 +509,7 @@
     }
 
     window.openChatWindow = function(winId) {
+        unlockAudioContext();
         activeWindow = winId;
         unreadMap.set(winId, 0);
         updateWindowBanner();
@@ -550,6 +602,17 @@
         return null;
     }
 
+    function isMessageFromMe(m) {
+        if (m.isAdmin) return false;
+        const myCleanPhone = normalizePhone(currentFriendPhone);
+        const msgSenderPhone = normalizePhone(m.phone);
+        const msgSenderId = m.userId || (msgSenderPhone ? generateUserId(msgSenderPhone) : "");
+        return Boolean(
+            (currentUserId && msgSenderId === currentUserId) ||
+            (myCleanPhone && msgSenderPhone && myCleanPhone === msgSenderPhone)
+        );
+    }
+
     function applyBlockedState(blocked, userId = "", phone = "") {
         isBlocked = blocked;
         setupAdminMailLink(userId || currentUserId, phone || currentFriendPhone);
@@ -617,6 +680,7 @@
     }
 
     window.requestOtpCode = async function() {
+        unlockAudioContext();
         const name = document.getElementById('loginName').value.trim();
         const phone = document.getElementById('loginPhone').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
@@ -665,6 +729,7 @@
     };
 
     window.verifyAndLogin = async function() {
+        unlockAudioContext();
         const name = document.getElementById('loginName').value.trim();
         const phone = document.getElementById('loginPhone').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
@@ -746,6 +811,7 @@
     }
 
     window.sendMessage = async function() {
+        unlockAudioContext();
         const text = document.getElementById('msgInput').value.trim();
         if (!text || !currentFriendName || !currentFriendPhone) return;
 
@@ -778,6 +844,7 @@
     };
 
     window.toggleVoiceRecord = async function() {
+        unlockAudioContext();
         const statusEl = document.getElementById('voiceStatus');
         const micBtn = document.getElementById('micBtn');
 
@@ -883,13 +950,16 @@
 
         if (!snapshot.exists()) {
             msgBox.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>এখনো কোনো মেসেজ নেই।</p>";
+            isInitialLoad = false;
             return;
         }
 
         const windowCounts = new Map();
         const visibleMessages = [];
+        let shouldPlaySound = false;
 
         snapshot.forEach((child) => {
+            const key = child.key;
             const m = child.val();
 
             if (!m.isAdmin) {
@@ -901,12 +971,24 @@
             const partnerId = getMessagePartnerId(m);
             if (!partnerId) return;
 
+            if (!seenMessageKeys.has(key)) {
+                seenMessageKeys.add(key);
+                if (!isInitialLoad && !isMessageFromMe(m)) {
+                    shouldPlaySound = true;
+                }
+            }
+
             windowCounts.set(partnerId, (windowCounts.get(partnerId) || 0) + 1);
 
             if (partnerId === activeWindow) {
                 visibleMessages.push(m);
             }
         });
+
+        isInitialLoad = false;
+        if (shouldPlaySound) {
+            playNotificationSound();
+        }
 
         windowCounts.forEach((totalInWin, winKey) => {
             if (winKey !== activeWindow) {
