@@ -16,7 +16,7 @@
         .box {
             background: #ffffff;
             width: 100%;
-            max-width: 460px;
+            max-width: 450px;
             border-radius: 12px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
             overflow: hidden;
@@ -134,7 +134,7 @@
         .chat-screen {
             display: none;
             flex-direction: column;
-            height: 84vh;
+            height: 82vh;
         }
         .target-bar {
             background: #eef4ff;
@@ -172,7 +172,7 @@
             background: #ffffff;
             padding: 10px 12px;
             border-radius: 10px;
-            max-width: 85%;
+            max-width: 84%;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
             word-wrap: break-word;
             align-self: flex-start;
@@ -339,13 +339,13 @@
     import { getDatabase, ref, push, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
-        apiKey: "এখানে_আপনার_API_KEY_বসান",
+        apiKey: "AIzaSyBZM3gK-kOw4dsVCF3se25dw6KBmsev6iM",
         authDomain: "my-friend-64dd1.firebaseapp.com",
         databaseURL: "https://my-friend-64dd1-default-rtdb.firebaseio.com",
         projectId: "my-friend-64dd1",
-        storageBucket: "my-friend-64dd1.appspot.com",
-        messagingSenderId: "এখানে_SENDER_ID_বসান",
-        appId: "এখানে_APP_ID_বসান"
+        storageBucket: "my-friend-64dd1.firebasestorage.app",
+        messagingSenderId: "500394479003",
+        appId: "1:500394479003:web:263a0314c31540b484253e"
     };
 
     const FRIEND_PASSCODE = "1234";
@@ -364,7 +364,6 @@
     let generatedCode = "";
     let isBlocked = false;
 
-    // পরিচিত ফ্রেন্ডদের তালিকা (friends, loginRequests ও chats থেকে সংগ্রহ)
     const knownUsersMap = new Map();
     let latestChatSnapshot = null;
 
@@ -403,7 +402,7 @@
         const cleanPhone = normalizePhone(phone);
         const uid = userId || generateUserId(cleanPhone);
         if (!uid) return;
-        if (currentUserId && uid === currentUserId) return; // নিজেকে তালিকা থেকে বাদ রাখি
+        if (currentUserId && uid === currentUserId) return;
 
         const cleanName = (name || "Friend").trim();
         knownUsersMap.set(uid, {
@@ -452,7 +451,6 @@
     }
 
     function canCurrentUserSeeMessage(m) {
-        // পাবলিক মেসেজ বা অ্যাডমিন ব্রডকাস্ট সবাই দেখবে
         if (!m.to || m.to === "all" || m.isAdmin) {
             return true;
         }
@@ -650,4 +648,201 @@
         document.getElementById('statusMsg').textContent = '';
         document.getElementById('loginError').textContent = '';
         document.getElementById('chatScreen').style.display = 'none';
-        document.getElementById('loginScreen
+        document.getElementById('loginScreen').style.display = 'block';
+    };
+
+    window.sendMessage = async function() {
+        const text = document.getElementById('msgInput').value.trim();
+        if (!text || !currentFriendName || !currentFriendPhone) return;
+
+        const cleanPhone = normalizePhone(currentFriendPhone);
+        const uid = currentUserId || generateUserId(cleanPhone);
+        const target = getSelectedRecipient();
+
+        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+        if (blockSnap.exists()) {
+            applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
+
+        push(chatRef, {
+            type: 'text',
+            sender: formatDisplayName(currentFriendName, uid),
+            rawName: currentFriendName,
+            userId: uid,
+            phone: cleanPhone,
+            to: target.to,
+            toLabel: target.toLabel,
+            text: text,
+            isAdmin: false,
+            time: Date.now()
+        }).then(() => {
+            document.getElementById('msgInput').value = '';
+        }).catch((err) => {
+            alert("মেসেজ পাঠানো যায়নি: " + err.message);
+        });
+    };
+
+    window.toggleVoiceRecord = async function() {
+        const statusEl = document.getElementById('voiceStatus');
+        const micBtn = document.getElementById('micBtn');
+
+        if (!isRecording) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusEl.textContent = "এই ব্রাউজারে ভয়েস রেকর্ডিং সমর্থিত নয়।";
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    clearInterval(recordTimer);
+                    isRecording = false;
+                    micBtn.classList.remove('recording');
+                    micBtn.textContent = "ভয়েস";
+                    statusEl.textContent = "ভয়েস নোট পাঠানো হচ্ছে...";
+
+                    stream.getTracks().forEach(t => t.stop());
+
+                    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    if (blob.size > 450000) {
+                        statusEl.textContent = "ভয়েস নোট বড় হয়ে গেছে, আরও ছোট করে বলুন।";
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onloadend = async () => {
+                        const base64Audio = reader.result;
+                        const cleanPhone = normalizePhone(currentFriendPhone);
+                        const uid = currentUserId || generateUserId(cleanPhone);
+                        const target = getSelectedRecipient();
+
+                        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+                        if (blockSnap.exists()) {
+                            applyBlockedState(true, uid, cleanPhone);
+                            return;
+                        }
+
+                        push(chatRef, {
+                            type: 'audio',
+                            audioData: base64Audio,
+                            sender: formatDisplayName(currentFriendName, uid),
+                            rawName: currentFriendName,
+                            userId: uid,
+                            phone: cleanPhone,
+                            to: target.to,
+                            toLabel: target.toLabel,
+                            isAdmin: false,
+                            time: Date.now()
+                        }).then(() => {
+                            statusEl.textContent = "";
+                        }).catch(() => {
+                            statusEl.textContent = "ভয়েস নোট পাঠানো যায়নি।";
+                        });
+                    };
+                    reader.readAsDataURL(blob);
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                secondsLeft = MAX_VOICE_SECONDS;
+                micBtn.classList.add('recording');
+                micBtn.textContent = "থামুন";
+                statusEl.textContent = `রেকর্ড হচ্ছে... (${secondsLeft}s বাকি)`;
+
+                recordTimer = setInterval(() => {
+                    secondsLeft--;
+                    if (secondsLeft <= 0) {
+                        stopVoiceRecord();
+                    } else {
+                        statusEl.textContent = `রেকর্ড হচ্ছে... (${secondsLeft}s বাকি)`;
+                    }
+                }, 1000);
+
+            } catch (err) {
+                statusEl.textContent = "মাইক্রোফোন অনুমতি দেওয়া হয়নি বা কাজ করছে না।";
+            }
+        } else {
+            stopVoiceRecord();
+        }
+    };
+
+    function stopVoiceRecord() {
+        clearInterval(recordTimer);
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+            mediaRecorder.stop();
+        }
+    }
+
+    function renderMessagesFromSnapshot(snapshot) {
+        if (isBlocked) return;
+
+        const msgBox = document.getElementById('messages');
+        msgBox.innerHTML = "";
+
+        if (!snapshot.exists()) {
+            msgBox.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>এখনো কোনো মেসেজ নেই।</p>";
+            return;
+        }
+
+        let visibleCount = 0;
+
+        snapshot.forEach((child) => {
+            const m = child.val();
+
+            if (!m.isAdmin) {
+                const uid = m.userId || (m.phone ? generateUserId(m.phone) : "");
+                const baseName = m.rawName || m.sender || "Friend";
+                registerKnownUser(baseName, m.phone, uid);
+            }
+
+            if (!canCurrentUserSeeMessage(m)) {
+                return;
+            }
+
+            visibleCount++;
+            const isPrivate = Boolean(m.to && m.to !== "all" && !m.isAdmin);
+            const label = m.isAdmin
+                ? m.sender
+                : formatDisplayName(m.rawName || m.sender, m.userId || (m.phone ? generateUserId(m.phone) : ""));
+
+            const privateTag = isPrivate
+                ? `<span class="dm-pill">প্রাইভেট → ${m.toLabel || m.to}</span>`
+                : "";
+
+            const div = document.createElement('div');
+            div.className = m.isAdmin ? 'msg admin-msg' : (isPrivate ? 'msg private-msg' : 'msg');
+
+            const contentHtml = (m.type === 'audio' && m.audioData)
+                ? `<audio controls src="${m.audioData}"></audio>`
+                : `<div class="text">${m.text || ''}</div>`;
+
+            div.innerHTML = `
+                <div class="sender">${label}${privateTag}</div>
+                ${contentHtml}
+            `;
+            msgBox.appendChild(div);
+        });
+
+        if (visibleCount === 0) {
+            msgBox.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>দেখার মতো কোনো মেসেজ নেই।</p>";
+        }
+
+        msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    onValue(chatRef, (snapshot) => {
+        latestChatSnapshot = snapshot;
+        renderMessagesFromSnapshot(snapshot);
+    });
+</script>
+
+</body>
+</html>
