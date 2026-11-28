@@ -136,28 +136,68 @@
             flex-direction: column;
             height: 82vh;
         }
-        .target-bar {
-            background: #eef4ff;
-            padding: 8px 12px;
-            border-bottom: 1px solid #d6e4ff;
+        .window-tabs {
             display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-        }
-        .target-bar label {
-            font-weight: bold;
-            color: #1e3a8a;
-            white-space: nowrap;
-        }
-        .target-bar select {
-            flex: 1;
+            overflow-x: auto;
+            background: #e8eef7;
+            border-bottom: 1px solid #cfd8e6;
             padding: 6px 8px;
-            border-radius: 6px;
-            border: 1px solid #93c5fd;
+            gap: 6px;
+            scrollbar-width: thin;
+        }
+        .win-tab {
             background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 6px 12px;
             font-size: 12px;
-            color: #111827;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .win-tab.active {
+            background: #1a73e8;
+            color: #ffffff;
+            border-color: #1a73e8;
+        }
+        .unread-dot {
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .active-window-banner {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 7px 12px;
+            font-size: 12px;
+            color: #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dm-mode-tag {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .pub-mode-tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
         }
         .messages {
             flex: 1;
@@ -313,11 +353,13 @@
             <button class="logout-btn" onclick="handleLogout()">লগআউট</button>
         </div>
 
-        <div class="target-bar">
-            <label for="recipientSelect">পাঠানোর ধরন:</label>
-            <select id="recipientSelect">
-                <option value="all">সবার জন্য (Public Group)</option>
-            </select>
+        <div class="window-tabs" id="windowTabs">
+            <button class="win-tab active" data-win="all" onclick="openChatWindow('all')">Public Group</button>
+        </div>
+
+        <div class="active-window-banner">
+            <span id="activeWindowTitle">বর্তমান উইন্ডো: Public Group</span>
+            <span id="activeWindowBadge" class="pub-mode-tag">সবার জন্য</span>
         </div>
 
         <div class="messages" id="messages">
@@ -364,7 +406,9 @@
     let generatedCode = "";
     let isBlocked = false;
 
+    let activeWindow = "all"; // "all" or target userId like "ID-1234"
     const knownUsersMap = new Map();
+    const unreadMap = new Map();
     let latestChatSnapshot = null;
 
     let mediaRecorder = null;
@@ -407,68 +451,102 @@
         const cleanName = (name || "Friend").trim();
         knownUsersMap.set(uid, {
             userId: uid,
-            name: cleanName,
-            label: `${cleanName} (${uid}) - প্রাইভেট`
+            name: cleanName
         });
-        refreshRecipientDropdown();
+        renderWindowTabs();
     }
 
-    function refreshRecipientDropdown() {
-        const select = document.getElementById('recipientSelect');
-        if (!select) return;
-        const previousVal = select.value;
+    window.openChatWindow = function(winId) {
+        activeWindow = winId;
+        unreadMap.set(winId, 0);
+        updateWindowBanner();
+        renderWindowTabs();
+        if (latestChatSnapshot) {
+            renderMessagesFromSnapshot(latestChatSnapshot);
+        }
+    };
 
-        select.innerHTML = `<option value="all">সবার জন্য (Public Group)</option>`;
+    function updateWindowBanner() {
+        const titleEl = document.getElementById('activeWindowTitle');
+        const badgeEl = document.getElementById('activeWindowBadge');
+        const inputEl = document.getElementById('msgInput');
 
-        const sorted = Array.from(knownUsersMap.values()).sort((a, b) =>
-            a.name.localeCompare(b.name, 'bn')
-        );
-
-        sorted.forEach((u) => {
-            if (currentUserId && u.userId === currentUserId) return;
-            const opt = document.createElement('option');
-            opt.value = u.userId;
-            opt.textContent = u.label;
-            select.appendChild(opt);
-        });
-
-        if (previousVal && Array.from(select.options).some(o => o.value === previousVal)) {
-            select.value = previousVal;
+        if (activeWindow === "all") {
+            titleEl.textContent = "বর্তমান উইন্ডো: Public Group";
+            badgeEl.textContent = "সবার জন্য";
+            badgeEl.className = "pub-mode-tag";
+            inputEl.placeholder = "Public Group-এ মেসেজ লিখুন...";
+        } else {
+            const u = knownUsersMap.get(activeWindow);
+            const label = u ? `${u.name} (${u.userId})` : activeWindow;
+            titleEl.textContent = `প্রাইভেট চ্যাট উইন্ডো: ${label}`;
+            badgeEl.textContent = "শুধু দুজনের মধ্যে";
+            badgeEl.className = "dm-mode-tag";
+            inputEl.placeholder = `${u ? u.name : 'বন্ধু'}-কে প্রাইভেট মেসেজ লিখুন...`;
         }
     }
 
-    function getSelectedRecipient() {
-        const select = document.getElementById('recipientSelect');
-        if (!select || select.value === "all") {
-            return { to: "all", toLabel: "Everyone" };
-        }
-        const targetUid = select.value;
-        const info = knownUsersMap.get(targetUid);
-        return {
-            to: targetUid,
-            toLabel: info ? `${info.name} (${info.userId})` : targetUid
-        };
+    function renderWindowTabs() {
+        const tabsEl = document.getElementById('windowTabs');
+        if (!tabsEl) return;
+
+        const pubUnread = unreadMap.get("all") || 0;
+        const pubBadge = (activeWindow !== "all" && pubUnread > 0)
+            ? `<span class="unread-dot">${pubUnread}</span>`
+            : "";
+
+        let html = `
+            <button class="win-tab ${activeWindow === 'all' ? 'active' : ''}" onclick="openChatWindow('all')">
+                Public Group${pubBadge}
+            </button>
+        `;
+
+        const sortedUsers = Array.from(knownUsersMap.values())
+            .filter(u => !currentUserId || u.userId !== currentUserId)
+            .sort((a, b) => a.name.localeCompare(b.name, 'bn'));
+
+        sortedUsers.forEach((u) => {
+            const isActive = activeWindow === u.userId;
+            const count = unreadMap.get(u.userId) || 0;
+            const badgeHtml = (!isActive && count > 0)
+                ? `<span class="unread-dot">${count}</span>`
+                : "";
+
+            html += `
+                <button class="win-tab ${isActive ? 'active' : ''}" onclick="openChatWindow('${u.userId}')">
+                    🔒 ${u.name} (${u.userId})${badgeHtml}
+                </button>
+            `;
+        });
+
+        tabsEl.innerHTML = html;
     }
 
-    function canCurrentUserSeeMessage(m) {
+    function getMessagePartnerId(m) {
         if (!m.to || m.to === "all" || m.isAdmin) {
-            return true;
-        }
-        if (!currentUserId && !currentFriendPhone) {
-            return false;
+            return "all";
         }
         const myCleanPhone = normalizePhone(currentFriendPhone);
         const msgSenderPhone = normalizePhone(m.phone);
+        const msgSenderId = m.userId || (msgSenderPhone ? generateUserId(msgSenderPhone) : "");
 
-        const isSender =
-            (currentUserId && m.userId === currentUserId) ||
+        const iAmSender =
+            (currentUserId && msgSenderId === currentUserId) ||
             (myCleanPhone && msgSenderPhone && myCleanPhone === msgSenderPhone);
 
-        const isReceiver =
+        if (iAmSender) {
+            return m.to;
+        }
+
+        const iAmReceiver =
             (currentUserId && m.to === currentUserId) ||
             (currentFriendName && currentUserId && m.to === formatDisplayName(currentFriendName, currentUserId));
 
-        return Boolean(isSender || isReceiver);
+        if (iAmReceiver && msgSenderId) {
+            return msgSenderId;
+        }
+
+        return null; // Not for this user
     }
 
     function applyBlockedState(blocked, userId = "", phone = "") {
@@ -626,7 +704,9 @@
         currentFriendPhone = phone;
         currentUserId = userId;
         knownUsersMap.delete(userId);
-        refreshRecipientDropdown();
+        activeWindow = "all";
+        updateWindowBanner();
+        renderWindowTabs();
         document.getElementById('blockedScreen').style.display = 'none';
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('chatScreen').style.display = 'flex';
@@ -642,6 +722,8 @@
         currentFriendPhone = "";
         currentUserId = "";
         generatedCode = "";
+        activeWindow = "all";
+        unreadMap.clear();
         document.getElementById('loginPass').value = '';
         document.getElementById('otpInput').value = '';
         document.getElementById('otpSection').style.display = 'none';
@@ -651,13 +733,24 @@
         document.getElementById('loginScreen').style.display = 'block';
     };
 
+    function getActiveTargetInfo() {
+        if (activeWindow === "all") {
+            return { to: "all", toLabel: "Everyone" };
+        }
+        const info = knownUsersMap.get(activeWindow);
+        return {
+            to: activeWindow,
+            toLabel: info ? `${info.name} (${info.userId})` : activeWindow
+        };
+    }
+
     window.sendMessage = async function() {
         const text = document.getElementById('msgInput').value.trim();
         if (!text || !currentFriendName || !currentFriendPhone) return;
 
         const cleanPhone = normalizePhone(currentFriendPhone);
         const uid = currentUserId || generateUserId(cleanPhone);
-        const target = getSelectedRecipient();
+        const target = getActiveTargetInfo();
 
         const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
         if (blockSnap.exists()) {
@@ -722,7 +815,7 @@
                         const base64Audio = reader.result;
                         const cleanPhone = normalizePhone(currentFriendPhone);
                         const uid = currentUserId || generateUserId(cleanPhone);
-                        const target = getSelectedRecipient();
+                        const target = getActiveTargetInfo();
 
                         const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
                         if (blockSnap.exists()) {
@@ -792,7 +885,8 @@
             return;
         }
 
-        let visibleCount = 0;
+        const windowCounts = new Map();
+        const visibleMessages = [];
 
         snapshot.forEach((child) => {
             const m = child.val();
@@ -803,18 +897,45 @@
                 registerKnownUser(baseName, m.phone, uid);
             }
 
-            if (!canCurrentUserSeeMessage(m)) {
-                return;
-            }
+            const partnerId = getMessagePartnerId(m);
+            if (!partnerId) return;
 
-            visibleCount++;
+            windowCounts.set(partnerId, (windowCounts.get(partnerId) || 0) + 1);
+
+            if (partnerId === activeWindow) {
+                visibleMessages.push(m);
+            }
+        });
+
+        // Update unread badges for non-active windows
+        windowCounts.forEach((totalInWin, winKey) => {
+            if (winKey !== activeWindow) {
+                const prevSeen = unreadMap.get(winKey + "_seen") || 0;
+                const diff = Math.max(0, totalInWin - prevSeen);
+                if (diff > 0) unreadMap.set(winKey, diff);
+            } else {
+                unreadMap.set(winKey + "_seen", totalInWin);
+                unreadMap.set(winKey, 0);
+            }
+        });
+        renderWindowTabs();
+
+        if (visibleMessages.length === 0) {
+            const emptyText = activeWindow === "all"
+                ? "Public Group-এ এখনো কোনো মেসেজ নেই।"
+                : "এই প্রাইভেট উইন্ডোতে এখনো কোনো মেসেজ নেই।";
+            msgBox.innerHTML = `<p style='text-align:center; color:#777; font-size:13px;'>${emptyText}</p>`;
+            return;
+        }
+
+        visibleMessages.forEach((m) => {
             const isPrivate = Boolean(m.to && m.to !== "all" && !m.isAdmin);
             const label = m.isAdmin
                 ? m.sender
                 : formatDisplayName(m.rawName || m.sender, m.userId || (m.phone ? generateUserId(m.phone) : ""));
 
             const privateTag = isPrivate
-                ? `<span class="dm-pill">প্রাইভেট → ${m.toLabel || m.to}</span>`
+                ? `<span class="dm-pill">প্রাইভেট</span>`
                 : "";
 
             const div = document.createElement('div');
@@ -830,10 +951,6 @@
             `;
             msgBox.appendChild(div);
         });
-
-        if (visibleCount === 0) {
-            msgBox.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>দেখার মতো কোনো মেসেজ নেই।</p>";
-        }
 
         msgBox.scrollTop = msgBox.scrollHeight;
     }
