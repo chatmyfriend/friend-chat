@@ -333,7 +333,7 @@
         <p>নিরাপত্তা বা অ্যাডমিন নিয়ন্ত্রণের কারণে এই অ্যাকাউন্ট থেকে চ্যাট অ্যাক্সেস সাময়িকভাবে বন্ধ রাখা হয়েছে।</p>
         <div class="mail-box">
             অ্যাক্সেস পেতে মেইল করুন:<br>
-            <a id="adminMailLink" href="mailto:admin@example.com?subject=Chat%20Access%20Request">admin@example.com</a>
+            <a id="adminMailLink" href="mailto:chatmyfriend00@gmail.com?subject=Chat%20Access%20Request">chatmyfriend00@gmail.com</a>
         </div>
     </div>
 
@@ -416,7 +416,8 @@
     };
 
     const FRIEND_PASSCODE = "1234";
-    const ADMIN_EMAIL = "your-email@example.com";
+    const ADMIN_EMAIL = "chatmyfriend00@gmail.com";
+    const STORAGE_KEY = "loggedInFriendData";
     const MAX_VOICE_SECONDS = 20;
     const MAX_VOICE_BYTES = 1200000;
 
@@ -672,7 +673,8 @@
         setupAdminMailLink(userId || currentUserId, phone || currentFriendPhone);
 
         if (blocked) {
-            sessionStorage.removeItem("loggedInFriendData");
+            localStorage.removeItem(STORAGE_KEY);
+            sessionStorage.removeItem(STORAGE_KEY);
             document.getElementById('chatScreen').style.display = 'none';
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('blockedScreen').style.display = 'block';
@@ -718,20 +720,29 @@
     setupAdminMailLink("", "");
     updateSoundButtonUI();
 
-    const savedSession = sessionStorage.getItem("loggedInFriendData");
-    if (savedSession) {
-        const parsed = JSON.parse(savedSession);
-        const cleanPhone = normalizePhone(parsed.phone);
-        const uid = parsed.userId || generateUserId(cleanPhone);
+    const savedRaw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+    if (savedRaw) {
+        try {
+            const parsed = JSON.parse(savedRaw);
+            const cleanPhone = normalizePhone(parsed.phone);
+            const uid = parsed.userId || generateUserId(cleanPhone);
 
-        get(ref(db, 'blockedUsers/' + cleanPhone)).then((snap) => {
-            if (snap.exists()) {
-                applyBlockedState(true, uid, cleanPhone);
-            } else {
-                showChat(parsed.name, cleanPhone, uid);
-                watchPhoneBlockStatus(cleanPhone, uid);
+            if (cleanPhone && parsed.name) {
+                get(ref(db, 'blockedUsers/' + cleanPhone)).then((snap) => {
+                    if (snap.exists()) {
+                        applyBlockedState(true, uid, cleanPhone);
+                    } else {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                            name: parsed.name,
+                            phone: cleanPhone,
+                            userId: uid
+                        }));
+                        showChat(parsed.name, cleanPhone, uid);
+                        watchPhoneBlockStatus(cleanPhone, uid);
+                    }
+                });
             }
-        });
+        } catch (e) {}
     }
 
     window.requestOtpCode = async function() {
@@ -808,11 +819,13 @@
             return;
         }
 
-        sessionStorage.setItem("loggedInFriendData", JSON.stringify({
+        const userSessionObj = JSON.stringify({
             name: name,
             phone: cleanPhone,
             userId: uid
-        }));
+        });
+        localStorage.setItem(STORAGE_KEY, userSessionObj);
+        sessionStorage.setItem(STORAGE_KEY, userSessionObj);
 
         showChat(name, cleanPhone, uid);
         watchPhoneBlockStatus(cleanPhone, uid);
@@ -822,6 +835,7 @@
         currentFriendName = name;
         currentFriendPhone = phone;
         currentUserId = userId;
+        setupAdminMailLink(userId, phone);
         knownUsersMap.delete(userId);
         activeWindow = "all";
         updateWindowBanner();
@@ -837,7 +851,8 @@
     }
 
     window.handleLogout = function() {
-        sessionStorage.removeItem("loggedInFriendData");
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
         currentFriendName = "";
         currentFriendPhone = "";
         currentUserId = "";
