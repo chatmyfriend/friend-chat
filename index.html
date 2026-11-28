@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>অ্যাডমিন কন্ট্রোল প্যানেল</title>
+    <title>ফ্রেন্ড লগইন ও চ্যাট</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -13,258 +13,239 @@
             display: flex;
             justify-content: center;
         }
-        .app-container {
+        .box {
             background: #ffffff;
             width: 100%;
-            max-width: 480px;
+            max-width: 450px;
             border-radius: 12px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
             overflow: hidden;
         }
         .header {
-            background: #0d47a1;
+            background: #1a73e8;
             color: #ffffff;
             padding: 14px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .header h2 {
-            margin: 0;
-            font-size: 17px;
-        }
-        .badge {
-            background: #ffca28;
-            color: #111;
-            font-size: 11px;
             font-weight: bold;
-            padding: 3px 8px;
-            border-radius: 12px;
-        }
-        .tabs {
-            display: flex;
-            background: #e3eaf5;
-        }
-        .tab-btn {
-            flex: 1;
-            padding: 11px 6px;
-            border: none;
-            background: transparent;
-            font-size: 13px;
-            font-weight: bold;
-            color: #333;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-        }
-        .tab-btn.active {
-            background: #ffffff;
-            color: #0d47a1;
-            border-bottom: 3px solid #0d47a1;
-        }
-        .tab-content {
-            display: none;
-            padding: 15px;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        .chat-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
+            font-size: 15px;
             gap: 8px;
         }
-        .chat-controls input {
-            flex: 1;
-            padding: 8px 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 13px;
-        }
-        .clear-all-btn {
-            background: #d32f2f;
+        .logout-btn {
+            background: rgba(255,255,255,0.22);
             color: #fff;
             border: none;
-            padding: 8px 10px;
+            padding: 5px 10px;
             border-radius: 6px;
             font-size: 12px;
-            font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
         }
-        .messages {
-            height: 330px;
-            overflow-y: auto;
-            background: #f5f7fb;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .login-screen, .blocked-screen {
+            padding: 24px 20px;
+        }
+        .blocked-screen {
+            display: none;
+            text-align: center;
+        }
+        .blocked-screen h3 {
+            margin-top: 0;
+            color: #b71c1c;
             margin-bottom: 10px;
         }
-        .msg {
-            background: #ffffff;
-            padding: 9px 12px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-        }
-        .msg.admin-msg {
-            background: #e8f0fe;
-            border-left: 3px solid #0d47a1;
-        }
-        .msg-body {
-            flex: 1;
-            word-wrap: break-word;
-        }
-        .msg .sender {
-            font-size: 12px;
-            font-weight: bold;
-            color: #0d47a1;
-            margin-bottom: 2px;
-        }
-        .msg .text {
+        .blocked-screen p {
+            color: #444;
             font-size: 14px;
-            color: #222;
+            line-height: 1.5;
         }
-        .del-msg-btn {
-            background: transparent;
-            border: none;
-            color: #d32f2f;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            padding: 0 4px;
-        }
-        .input-area {
-            display: flex;
-            gap: 8px;
-        }
-        .input-area input {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ccc;
+        .mail-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 1px solid #dce3ec;
             border-radius: 8px;
             font-size: 14px;
         }
-        .send-btn {
-            padding: 10px 16px;
-            background: #0d47a1;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
+        .mail-box a {
+            color: #1a73e8;
             font-weight: bold;
-            cursor: pointer;
+            text-decoration: none;
+            word-break: break-all;
+        }
+        .mail-box a:hover {
+            text-decoration: underline;
+        }
+        .login-screen h3 {
+            margin-top: 0;
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 18px;
         }
         .input-group {
-            margin-bottom: 12px;
+            margin-bottom: 13px;
         }
         .input-group label {
             display: block;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
             font-size: 13px;
             font-weight: bold;
             color: #333;
         }
         .input-group input {
             width: 100%;
-            padding: 9px;
+            padding: 10px 12px;
             border: 1px solid #ccc;
-            border-radius: 6px;
+            border-radius: 8px;
             box-sizing: border-box;
             font-size: 14px;
         }
-        .save-btn {
+        .btn {
             width: 100%;
             padding: 11px;
             background: #1a73e8;
             color: #fff;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-        }
-        .friend-list, .request-list {
-            margin-top: 12px;
-        }
-        .card-item {
-            background: #f8f9fa;
-            border-left: 4px solid #0d47a1;
-            padding: 10px 12px;
-            margin-bottom: 10px;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-        .otp-badge {
-            display: inline-block;
-            background: #e6f4ea;
-            color: #137333;
-            border: 1px solid #81c995;
-            padding: 3px 8px;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 14px;
-            letter-spacing: 1px;
             margin-top: 4px;
         }
-        .info-text p {
-            margin: 2px 0;
-            font-size: 13px;
-            color: #333;
+        .btn-secondary {
+            background: #0d9488;
         }
-        .action-btns {
+        .otp-section {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #ccc;
+        }
+        .info-msg {
+            color: #0f766e;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .error-msg {
+            color: #d32f2f;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+        .chat-screen {
+            display: none;
+            flex-direction: column;
+            height: 82vh;
+        }
+        .messages {
+            flex: 1;
+            padding: 14px;
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 10px;
+            background: #f5f7fb;
         }
-        .delete-btn {
-            background: #dc3545;
-            color: #fff;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            cursor: pointer;
+        .msg {
+            background: #ffffff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            max-width: 82%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            word-wrap: break-word;
+            align-self: flex-start;
         }
-        .block-btn {
-            background: #212529;
-            color: #fff;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
+        .msg.admin-msg {
+            background: #e8f0fe;
+            border-left: 3px solid #1a73e8;
+        }
+        .msg .sender {
             font-size: 12px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 3px;
+        }
+        .msg .text {
+            font-size: 14px;
+            color: #222;
+            line-height: 1.4;
+        }
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            gap: 8px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .input-area button {
+            padding: 10px 16px;
+            background: #1a73e8;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
             cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-<div class="app-container">
-    <div class="header">
-        <h2>অ্যাডমিন প্যানেল</h2>
-        <span class="badge">ADMIN CONTROL</span>
+<div class="box">
+    <div id="blockedScreen" class="blocked-screen">
+        <h3>আপনার অ্যাক্সেস বন্ধ করা হয়েছে</h3>
+        <p>নিরাপত্তা বা অ্যাডমিন নিয়ন্ত্রণের কারণে এই অ্যাকাউন্ট থেকে চ্যাট অ্যাক্সেস সাময়িকভাবে বন্ধ রাখা হয়েছে।</p>
+        <div class="mail-box">
+            অ্যাক্সেস পেতে মেইল করুন:<br>
+            <a id="adminMailLink" href="mailto:admin@example.com?subject=Chat%20Access%20Request">admin@example.com</a>
+        </div>
     </div>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('chatTab', this)">লাইভ চ্যাট</button>
-        <button class="tab-btn" onclick="switchTab('otpTab', this)">কোড ও ব্লক</button>
-        <button class="tab-btn" onclick="switchTab('friendsTab', this)">বন্ধুদের তালিকা</button>
+    <div id="loginScreen" class="login-screen">
+        <h3>ফ্রেন্ড লগইন</h3>
+
+        <div class="input-group">
+            <label>আপনার নাম *:</label>
+            <input type="text" id="loginName" placeholder="নাম লিখুন...">
+        </div>
+
+        <div class="input-group">
+            <label>মোবাইল নম্বর *:</label>
+            <input type="tel" id="loginPhone" placeholder="017xxxxxxxx">
+        </div>
+
+        <div class="input-group">
+            <label>পাসওয়ার্ড *:</label>
+            <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন...">
+        </div>
+
+        <button class="btn btn-secondary" onclick="requestOtpCode()">ভেরিফিকেশন কোড পাঠান</button>
+
+        <div id="otpSection" class="otp-section">
+            <div class="input-group">
+                <label>৬ সংখ্যার কোড লিখুন *:</label>
+                <input type="text" id="otpInput" maxlength="6" placeholder="যেমন: 482910" onkeypress="if(event.key==='Enter') verifyAndLogin()">
+            </div>
+            <button class="btn" onclick="verifyAndLogin()">কোড যাচাই ও প্রবেশ করুন</button>
+        </div>
+
+        <div id="statusMsg" class="info-msg"></div>
+        <div id="loginError" class="error-msg"></div>
     </div>
 
-    <div id="chatTab" class="tab-content active">
-        <div class="chat-controls">
-            <input type="text" id="adminName" value="Mostakim (Admin)" placeholder="আপনার নাম...">
-            <button class="clear-all-btn" onclick="clearAllChats()">সব চ্যাট মুছুন</button>
+    <div id="chatScreen" class="chat-screen">
+        <div class="header">
+            <span id="welcomeUser">লাইভ চ্যাট</span>
+            <button class="logout-btn" onclick="handleLogout()">লগআউট</button>
         </div>
 
         <div class="messages" id="messages">
@@ -272,44 +253,15 @@
         </div>
 
         <div class="input-area">
-            <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendAdminMessage()">
-            <button class="send-btn" onclick="sendAdminMessage()">পাঠান</button>
-        </div>
-    </div>
-
-    <div id="otpTab" class="tab-content">
-        <h4 style="margin-top:0; margin-bottom:10px;">লগইন ভেরিফিকেশন কোডসমূহ:</h4>
-        <div id="requestList" class="request-list">লোড হচ্ছে...</div>
-
-        <h4 style="margin-top:18px; margin-bottom:10px;">ব্লক করা নম্বরসমূহ:</h4>
-        <div id="blockedList">লোড হচ্ছে...</div>
-    </div>
-
-    <div id="friendsTab" class="tab-content">
-        <div class="input-group">
-            <label>বন্ধুর নাম:</label>
-            <input type="text" id="name" placeholder="নাম লিখুন...">
-        </div>
-        <div class="input-group">
-            <label>মোবাইল নম্বর:</label>
-            <input type="text" id="phone" placeholder="০১৭xxxxxxxx">
-        </div>
-        <div class="input-group">
-            <label>ঠিকানা:</label>
-            <input type="text" id="address" placeholder="ঠিকানা লিখুন...">
-        </div>
-        <button class="save-btn" onclick="saveFriendData()">তথ্য সেভ করুন</button>
-
-        <div class="friend-list">
-            <h4 style="margin-bottom:10px;">সংরক্ষিত তালিকা:</h4>
-            <div id="friendList">লোড হচ্ছে...</div>
+            <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">পাঠান</button>
         </div>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, push, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "এখানে_আপনার_API_KEY_বসান",
@@ -321,121 +273,235 @@
         appId: "এখানে_APP_ID_বসান"
     };
 
+    const FRIEND_PASSCODE = "1234";
+    const ADMIN_EMAIL = "your-email@example.com"; // এখানে আপনার আসল ইমেইল ঠিকানা বসান
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const chatRef = ref(db, 'chats');
-    const friendsRef = ref(db, 'friends');
-    const requestsRef = ref(db, 'loginRequests');
-    const blockedRef = ref(db, 'blockedUsers');
 
-    function buildUserIdFromPhone(phone) {
-        if (!phone) return "";
-        const clean = String(phone).replace(/[\s-]/g, "");
-        return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
+    let currentFriendName = "";
+    let currentFriendPhone = "";
+    let currentUserId = "";
+    let generatedCode = "";
+    let isBlocked = false;
+
+    function setupAdminMailLink(userId, phone) {
+        const linkEl = document.getElementById('adminMailLink');
+        const subject = encodeURIComponent(`চ্যাট অ্যাক্সেস অনুরোধ (${userId || phone || 'Friend'})`);
+        const body = encodeURIComponent(`আসসালামু আলাইকুম,\nআমার চ্যাট অ্যাক্সেস চালু করার অনুরোধ করছি।\nID: ${userId || 'N/A'}\nমোবাইল: ${phone || 'N/A'}`);
+        linkEl.href = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
+        linkEl.textContent = ADMIN_EMAIL;
     }
 
-    window.switchTab = function(tabId, btn) {
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        btn.classList.add('active');
-    };
+    function normalizePhone(phone) {
+        return phone.replace(/[\s-]/g, "");
+    }
 
-    onValue(requestsRef, (snapshot) => {
-        const reqDiv = document.getElementById('requestList');
-        reqDiv.innerHTML = "";
+    function generateUserId(phone) {
+        const clean = normalizePhone(phone);
+        const lastFour = clean.slice(-4);
+        return `ID-${lastFour}`;
+    }
 
-        if (!snapshot.exists()) {
-            reqDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কোনো কোড রিকোয়েস্ট আসেনি।</p>";
+    function formatDisplayName(name, userId) {
+        return userId ? `${name} (${userId})` : name;
+    }
+
+    function isValidPhone(phone) {
+        return /^(?:\+?88)?01[3-9]\d{8}$/.test(normalizePhone(phone));
+    }
+
+    function applyBlockedState(blocked, userId = "", phone = "") {
+        isBlocked = blocked;
+        setupAdminMailLink(userId || currentUserId, phone || currentFriendPhone);
+
+        if (blocked) {
+            sessionStorage.removeItem("loggedInFriendData");
+            document.getElementById('chatScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('blockedScreen').style.display = 'block';
+        } else {
+            document.getElementById('blockedScreen').style.display = 'none';
+            if (!currentFriendPhone) {
+                document.getElementById('loginScreen').style.display = 'block';
+            }
+        }
+    }
+
+    function watchPhoneBlockStatus(phone, userId) {
+        const cleanPhone = normalizePhone(phone);
+        onValue(ref(db, 'blockedUsers/' + cleanPhone), (snap) => {
+            if (snap.exists()) {
+                const blockedId = userId || generateUserId(cleanPhone);
+                currentFriendPhone = "";
+                currentFriendName = "";
+                currentUserId = "";
+                applyBlockedState(true, blockedId, cleanPhone);
+            } else if (isBlocked) {
+                applyBlockedState(false);
+            }
+        });
+    }
+
+    setupAdminMailLink("", "");
+
+    const savedSession = sessionStorage.getItem("loggedInFriendData");
+    if (savedSession) {
+        const parsed = JSON.parse(savedSession);
+        const cleanPhone = normalizePhone(parsed.phone);
+        const uid = parsed.userId || generateUserId(cleanPhone);
+
+        get(ref(db, 'blockedUsers/' + cleanPhone)).then((snap) => {
+            if (snap.exists()) {
+                applyBlockedState(true, uid, cleanPhone);
+            } else {
+                showChat(parsed.name, cleanPhone, uid);
+                watchPhoneBlockStatus(cleanPhone, uid);
+            }
+        });
+    }
+
+    window.requestOtpCode = async function() {
+        const name = document.getElementById('loginName').value.trim();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+        const errDiv = document.getElementById('loginError');
+        const statusDiv = document.getElementById('statusMsg');
+
+        errDiv.textContent = "";
+        statusDiv.textContent = "";
+
+        if (!name) {
+            errDiv.textContent = "দয়া করে আপনার নাম লিখুন!";
+            return;
+        }
+        if (!phone || !isValidPhone(phone)) {
+            errDiv.textContent = "সঠিক ১১ সংখ্যার মোবাইল নম্বর (017xxxxxxxx) লিখুন!";
+            return;
+        }
+        if (pass !== FRIEND_PASSCODE) {
+            errDiv.textContent = "পাসওয়ার্ড সঠিক নয়!";
             return;
         }
 
-        snapshot.forEach((child) => {
-            const phoneKey = child.key;
-            const req = child.val();
-            const uid = req.userId || buildUserIdFromPhone(req.phone || phoneKey);
-            const safeName = (req.name || 'অজানা').replace(/'/g, "\\'");
+        const cleanPhone = normalizePhone(phone);
+        const uid = generateUserId(cleanPhone);
+        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
 
-            const item = document.createElement('div');
-            item.className = 'card-item';
-            item.innerHTML = `
-                <div class="info-text">
-                    <p><strong>নাম:</strong> ${req.name || 'অজানা'} (${uid})</p>
-                    <p><strong>মোবাইল:</strong> ${req.phone || phoneKey}</p>
-                    <div class="otp-badge">কোড: ${req.code}</div>
-                </div>
-                <div class="action-btns">
-                    <button class="block-btn" onclick="blockUser('${phoneKey}', '${safeName}', '${uid}')">ব্লক</button>
-                    <button class="delete-btn" onclick="deleteRequest('${phoneKey}')">মুছুন</button>
-                </div>
-            `;
-            reqDiv.appendChild(item);
-        });
-    });
-
-    window.deleteRequest = function(phoneKey) {
-        remove(ref(db, 'loginRequests/' + phoneKey));
-    };
-
-    window.blockUser = function(phoneKey, name, userId) {
-        const uid = userId || buildUserIdFromPhone(phoneKey);
-        if (confirm(`${name || phoneKey} (${uid}) নম্বরটি কি ব্লক করতে চান?`)) {
-            set(ref(db, 'blockedUsers/' + phoneKey), {
-                name: name || 'অজানা',
-                userId: uid,
-                phone: phoneKey,
-                blockedAt: Date.now()
-            });
-        }
-    };
-
-    window.unblockUser = function(phoneKey) {
-        remove(ref(db, 'blockedUsers/' + phoneKey));
-    };
-
-    onValue(blockedRef, (snapshot) => {
-        const bDiv = document.getElementById('blockedList');
-        bDiv.innerHTML = "";
-
-        if (!snapshot.exists()) {
-            bDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কেউ ব্লক করা নেই।</p>";
+        if (blockSnap.exists()) {
+            applyBlockedState(true, uid, cleanPhone);
             return;
         }
 
-        snapshot.forEach((child) => {
-            const phoneKey = child.key;
-            const info = child.val();
-            const uid = info.userId || buildUserIdFromPhone(info.phone || phoneKey);
+        generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
 
-            const card = document.createElement('div');
-            card.className = 'card-item';
-            card.innerHTML = `
-                <div class="info-text">
-                    <p><strong>নাম:</strong> ${info.name || 'অজানা'} (${uid})</p>
-                    <p><strong>মোবাইল:</strong> ${info.phone || phoneKey}</p>
-                </div>
-                <button class="save-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="unblockUser('${phoneKey}')">আনব্লক</button>
-            `;
-            bDiv.appendChild(card);
+        set(ref(db, 'loginRequests/' + cleanPhone), {
+            name: name,
+            userId: uid,
+            phone: cleanPhone,
+            code: generatedCode,
+            requestedAt: Date.now()
+        }).then(() => {
+            document.getElementById('otpSection').style.display = 'block';
+            statusDiv.textContent = `ভেরিফিকেশন কোড তৈরি হয়েছে (${uid})। অনুমোদিত কোডটি নিচে লিখে যাচাই করুন।`;
+        }).catch((err) => {
+            errDiv.textContent = "কোড পাঠানো যায়নি: " + err.message;
         });
-    });
+    };
 
-    window.sendAdminMessage = function() {
-        const sender = document.getElementById('adminName').value.trim() || "Admin";
+    window.verifyAndLogin = async function() {
+        const name = document.getElementById('loginName').value.trim();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+        const enteredCode = document.getElementById('otpInput').value.trim();
+        const errDiv = document.getElementById('loginError');
+
+        if (!name || !isValidPhone(phone) || pass !== FRIEND_PASSCODE) {
+            errDiv.textContent = "আগে সঠিক নাম, মোবাইল নম্বর এবং পাসওয়ার্ড দিন!";
+            return;
+        }
+
+        const cleanPhone = normalizePhone(phone);
+        const uid = generateUserId(cleanPhone);
+        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+
+        if (blockSnap.exists()) {
+            applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
+
+        if (!generatedCode || enteredCode !== generatedCode) {
+            errDiv.textContent = "ভেরিফিকেশন কোড সঠিক নয়!";
+            return;
+        }
+
+        sessionStorage.setItem("loggedInFriendData", JSON.stringify({
+            name: name,
+            phone: cleanPhone,
+            userId: uid
+        }));
+
+        showChat(name, cleanPhone, uid);
+        watchPhoneBlockStatus(cleanPhone, uid);
+    };
+
+    function showChat(name, phone, userId) {
+        currentFriendName = name;
+        currentFriendPhone = phone;
+        currentUserId = userId;
+        document.getElementById('blockedScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('chatScreen').style.display = 'flex';
+        document.getElementById('welcomeUser').textContent = `${name} (${userId})`;
+    }
+
+    window.handleLogout = function() {
+        sessionStorage.removeItem("loggedInFriendData");
+        currentFriendName = "";
+        currentFriendPhone = "";
+        currentUserId = "";
+        generatedCode = "";
+        document.getElementById('loginPass').value = '';
+        document.getElementById('otpInput').value = '';
+        document.getElementById('otpSection').style.display = 'none';
+        document.getElementById('statusMsg').textContent = '';
+        document.getElementById('loginError').textContent = '';
+        document.getElementById('chatScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+    };
+
+    window.sendMessage = async function() {
         const text = document.getElementById('msgInput').value.trim();
-        if (!text) return;
+        if (!text || !currentFriendName || !currentFriendPhone) return;
+
+        const cleanPhone = normalizePhone(currentFriendPhone);
+        const uid = currentUserId || generateUserId(cleanPhone);
+
+        const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
+        if (blockSnap.exists()) {
+            applyBlockedState(true, uid, cleanPhone);
+            return;
+        }
 
         push(chatRef, {
-            sender: sender,
+            sender: formatDisplayName(currentFriendName, uid),
+            rawName: currentFriendName,
+            userId: uid,
+            phone: cleanPhone,
             text: text,
-            isAdmin: true,
+            isAdmin: false,
             time: Date.now()
         }).then(() => {
             document.getElementById('msgInput').value = '';
-        }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
+        }).catch((err) => {
+            alert("মেসেজ পাঠানো যায়নি: " + err.message);
+        });
     };
 
     onValue(chatRef, (snapshot) => {
+        if (isBlocked) return;
+
         const msgBox = document.getElementById('messages');
         msgBox.innerHTML = "";
 
@@ -445,97 +511,22 @@
         }
 
         snapshot.forEach((child) => {
-            const key = child.key;
             const m = child.val();
-            const uid = !m.isAdmin ? (m.userId || buildUserIdFromPhone(m.phone)) : "";
-            const baseName = m.rawName || m.sender;
-            const displaySender = (!m.isAdmin && uid && !String(m.sender).includes(uid))
-                ? `${baseName} (${uid})`
-                : m.sender;
+            const label = m.isAdmin
+                ? m.sender
+                : formatDisplayName(m.rawName || m.sender, m.userId || (m.phone ? generateUserId(m.phone) : ""));
 
             const div = document.createElement('div');
             div.className = m.isAdmin ? 'msg admin-msg' : 'msg';
             div.innerHTML = `
-                <div class="msg-body">
-                    <div class="sender">${displaySender}</div>
-                    <div class="text">${m.text}</div>
-                </div>
-                <button class="del-msg-btn" title="মেসেজ মুছুন" onclick="deleteSingleMsg('${key}')">&times;</button>
+                <div class="sender">${label}</div>
+                <div class="text">${m.text}</div>
             `;
             msgBox.appendChild(div);
         });
 
         msgBox.scrollTop = msgBox.scrollHeight;
     });
-
-    window.deleteSingleMsg = function(key) {
-        remove(ref(db, 'chats/' + key));
-    };
-
-    window.clearAllChats = function() {
-        if (confirm("আপনি কি সব চ্যাট হিস্ট্রি স্থায়ীভাবে মুছে ফেলতে চান?")) {
-            remove(chatRef);
-        }
-    };
-
-    window.saveFriendData = function() {
-        const name = document.getElementById('name').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const address = document.getElementById('address').value.trim();
-
-        if (!name || !phone) {
-            alert("দয়া করে নাম এবং মোবাইল নম্বর লিখুন!");
-            return;
-        }
-
-        const uid = buildUserIdFromPhone(phone);
-
-        push(friendsRef, {
-            name: name,
-            userId: uid,
-            phone: phone,
-            address: address
-        }).then(() => {
-            document.getElementById('name').value = '';
-            document.getElementById('phone').value = '';
-            document.getElementById('address').value = '';
-            alert("তথ্য সেভ হয়েছে!");
-        }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
-    };
-
-    onValue(friendsRef, (snapshot) => {
-        const listDiv = document.getElementById('friendList');
-        listDiv.innerHTML = "";
-
-        if (!snapshot.exists()) {
-            listDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কোনো তথ্য সেভ করা নেই।</p>";
-            return;
-        }
-
-        snapshot.forEach((child) => {
-            const key = child.key;
-            const data = child.val();
-            const uid = data.userId || buildUserIdFromPhone(data.phone);
-
-            const card = document.createElement('div');
-            card.className = 'card-item';
-            card.innerHTML = `
-                <div class="info-text">
-                    <p><strong>নাম:</strong> ${data.name} ${uid ? `(${uid})` : ''}</p>
-                    <p><strong>মোবাইল:</strong> ${data.phone}</p>
-                    <p><strong>ঠিকানা:</strong> ${data.address || 'দেওয়া হয়নি'}</p>
-                </div>
-                <button class="delete-btn" onclick="deleteFriend('${key}')">মুছুন</button>
-            `;
-            listDiv.appendChild(card);
-        });
-    });
-
-    window.deleteFriend = function(key) {
-        if (confirm("নিশ্চিতভাবে মুছে ফেলবেন?")) {
-            remove(ref(db, 'friends/' + key));
-        }
-    };
 </script>
 
 </body>
