@@ -18,10 +18,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Build Debug APK
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          gradle wrapper --gradle-version 8.4 --distribution-type bin
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type bin
+          fi
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
