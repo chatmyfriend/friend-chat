@@ -1296,7 +1296,7 @@
 
     let activeWindow = "all";
     const knownUsersMap = new Map();
-    const presenceByPhoneMap = new Map(); // cleanPhone -> { online, lastSeen, userId, name }
+    const presenceByPhoneMap = new Map();
     const privateGroupsMap = new Map();
     const joinRequestsMap = new Map();
     const unreadMap = new Map();
@@ -1395,13 +1395,6 @@
         }
 
         const userPresRef = ref(db, 'presence/' + cleanPhone);
-        const offlinePayload = {
-            name: name || "Friend",
-            userId: uid,
-            phone: cleanPhone,
-            online: false,
-            lastSeen: Date.now()
-        };
 
         presenceConnUnsub = onValue(connectedRef, (snap) => {
             if (!snap.val() || !currentFriendPhone || normalizePhone(currentFriendPhone) !== cleanPhone) {
@@ -1549,7 +1542,7 @@
         const valEl = document.getElementById('notifCodeValue');
         valEl.textContent = code;
         banner.style.display = 'block';
-        playChimeTone(true);
+        playRadarPulseSound(true);
     }
 
     window.dismissCodeNotif = function() {
@@ -1627,37 +1620,35 @@
         ensureAudioContext();
     }, { passive: true });
 
-    function playChimeTone(isConfirmOnly = false) {
+    // Radar Pulse সাউন্ড সেট করা হয়েছে
+    function playRadarPulseSound(isCompact = false) {
         if (isMuted) return;
         try {
             const ctx = ensureAudioContext();
             if (!ctx) return;
 
             const now = ctx.currentTime;
-
-            function playNote(freq, startOffset, duration, peakGain) {
+            const hit = (freqStart, freqEnd, start, dur, type = "sawtooth", peak = 0.55) => {
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-
-                osc.type = "triangle";
-                osc.frequency.setValueAtTime(freq, now + startOffset);
-
-                gain.gain.setValueAtTime(0.0001, now + startOffset);
-                gain.gain.exponentialRampToValueAtTime(peakGain, now + startOffset + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
-
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now + start);
+                if (freqEnd && freqEnd !== freqStart) {
+                    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + start + dur);
+                }
+                gain.gain.setValueAtTime(0.001, now + start);
+                gain.gain.linearRampToValueAtTime(peak, now + start + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
+                osc.start(now + start);
+                osc.stop(now + start + dur + 0.02);
+            };
 
-                osc.start(now + startOffset);
-                osc.stop(now + startOffset + duration + 0.02);
-            }
-
-            if (isConfirmOnly) {
-                playNote(880, 0, 0.14, 0.22);
-            } else {
-                playNote(880, 0, 0.16, 0.28);
-                playNote(1174.66, 0.14, 0.26, 0.28);
+            hit(900, 1650, 0, 0.12, "sawtooth", 0.55);
+            hit(1650, 820, 0.13, 0.14, "sawtooth", 0.55);
+            if (!isCompact) {
+                hit(820, 1750, 0.28, 0.14, "square", 0.5);
             }
         } catch (e) {}
     }
@@ -1679,7 +1670,7 @@
         isMuted = !isMuted;
         updateSoundButtonUI();
         if (!isMuted) {
-            playChimeTone(true);
+            playRadarPulseSound(true);
         }
     };
 
@@ -2680,7 +2671,7 @@
 
         isInitialLoad = false;
         if (shouldPlaySound) {
-            playChimeTone(false);
+            playRadarPulseSound(false);
         }
 
         windowCounts.forEach((totalInWin, winKey) => {
