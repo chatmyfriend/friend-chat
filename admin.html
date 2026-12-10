@@ -3,747 +3,582 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - Friend Chat</title>
+    <title>অ্যাডমিন কন্ট্রোল প্যানেল</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #ffffff;
+            background-color: #eef2f7;
             margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100dvh;
+            padding: 15px;
             display: flex;
             justify-content: center;
-            align-items: stretch;
         }
-        .admin-box {
+        .app-container {
             background: #ffffff;
             width: 100%;
-            min-height: 100dvh;
-            border-radius: 0;
-            box-shadow: none;
+            max-width: 480px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
         }
-        .admin-header {
-            background: #1a73e8;
+        .header {
+            background: #0d47a1;
             color: #ffffff;
-            padding: 13px 16px;
+            padding: 14px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
         }
-        .admin-header h2 {
+        .header h2 {
             margin: 0;
             font-size: 17px;
         }
-        .badge-control {
-            background: #facc15;
-            color: #1e293b;
+        .badge {
+            background: #ffca28;
+            color: #111;
             font-size: 11px;
-            font-weight: 800;
-            padding: 4px 9px;
-            border-radius: 999px;
-            white-space: nowrap;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 12px;
         }
-        .top-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            background: #f1f5f9;
-            border-bottom: 1px solid #cbd5e1;
-            flex-shrink: 0;
+        .tabs {
+            display: flex;
+            background: #e3eaf5;
         }
-        .top-tab {
+        .tab-btn {
+            flex: 1;
+            padding: 11px 6px;
             border: none;
             background: transparent;
-            padding: 11px 6px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: bold;
-            color: #334155;
+            color: #333;
             cursor: pointer;
             border-bottom: 3px solid transparent;
         }
-        .top-tab.active {
-            color: #1a73e8;
+        .tab-btn.active {
             background: #ffffff;
-            border-bottom-color: #1a73e8;
+            color: #0d47a1;
+            border-bottom: 3px solid #0d47a1;
         }
         .tab-content {
             display: none;
-            padding: 12px;
-            flex: 1;
-            flex-direction: column;
-            min-height: 0;
+            padding: 15px;
         }
         .tab-content.active {
-            display: flex;
+            display: block;
         }
-        .chat-toolbar {
+        .chat-controls {
             display: flex;
-            gap: 8px;
-            margin-bottom: 10px;
+            justify-content: space-between;
             align-items: center;
-            flex-shrink: 0;
+            margin-bottom: 10px;
+            gap: 8px;
         }
-        .chat-toolbar input {
+        .chat-controls input {
             flex: 1;
-            padding: 9px 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
         }
-        .danger-btn {
-            background: #dc2626;
-            color: #ffffff;
+        .clear-all-btn {
+            background: #d32f2f;
+            color: #fff;
             border: none;
-            padding: 9px 12px;
-            border-radius: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
         }
-        .feed-box {
-            flex: 1;
-            min-height: 220px;
+        .messages {
+            height: 330px;
             overflow-y: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 10px;
-            background: #f8fafc;
+            background: #f5f7fb;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
             display: flex;
             flex-direction: column;
             gap: 8px;
             margin-bottom: 10px;
         }
-        .feed-item {
+        .msg {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid #64748b;
+            padding: 9px 12px;
             border-radius: 8px;
-            padding: 9px 11px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             gap: 8px;
         }
-        .feed-item.private-item {
-            background: #fffbeb;
-            border-left-color: #d97706;
+        .msg.admin-msg {
+            background: #e8f0fe;
+            border-left: 3px solid #0d47a1;
         }
-        .feed-item.admin-item {
-            background: #eff6ff;
-            border-left-color: #1a73e8;
+        .msg.private-msg {
+            background: #fff7ed;
+            border-left: 3px solid #ea580c;
         }
-        .item-meta {
+        .msg-body {
+            flex: 1;
+            word-wrap: break-word;
+        }
+        .msg .sender {
             font-size: 12px;
             font-weight: bold;
-            color: #1e293b;
-            margin-bottom: 3px;
+            color: #0d47a1;
+            margin-bottom: 2px;
         }
-        .tag-pub {
+        .dm-badge {
+            display: inline-block;
+            background: #fed7aa;
+            color: #9a3412;
+            border: 1px solid #fb923c;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 8px;
+            margin-left: 5px;
+        }
+        .pub-badge {
+            display: inline-block;
             background: #dbeafe;
             color: #1e40af;
             font-size: 10px;
             padding: 1px 6px;
-            border-radius: 999px;
-            margin-left: 4px;
+            border-radius: 8px;
+            margin-left: 5px;
         }
-        .tag-priv {
-            background: #fef3c7;
-            color: #92400e;
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 999px;
-            margin-left: 4px;
+        .msg .text {
+            font-size: 14px;
+            color: #222;
         }
-        .item-text {
-            font-size: 13px;
-            color: #334155;
-            word-break: break-word;
+        .msg audio {
+            width: 210px;
+            max-width: 100%;
+            height: 34px;
+            margin-top: 4px;
         }
-        .item-sub {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 3px;
-        }
-        .del-x {
+        .del-msg-btn {
             background: transparent;
             border: none;
-            color: #dc2626;
+            color: #d32f2f;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .input-area {
+            display: flex;
+            gap: 8px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .send-btn {
+            padding: 10px 16px;
+            background: #0d47a1;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .input-group {
+            margin-bottom: 12px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .save-btn {
+            width: 100%;
+            padding: 11px;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            padding: 2px 6px;
         }
-        .send-row {
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
+        .friend-list, .request-list {
+            margin-top: 12px;
         }
-        .send-row input {
-            flex: 1;
+        .card-item {
+            background: #f8f9fa;
+            border-left: 4px solid #0d47a1;
             padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        .primary-btn {
-            background: #1a73e8;
-            color: #ffffff;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .section-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #1e293b;
-            margin: 8px 0 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .count-pill {
-            background: #e2e8f0;
-            color: #0f172a;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
-        .list-card {
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid #1a73e8;
-            border-radius: 8px;
-            padding: 10px 12px;
-            background: #f8fafc;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-        .list-card.req-card {
-            border-left-color: #0d9488;
-            background: #f0fdfa;
-        }
-        .action-group {
-            display: flex;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .small-btn {
-            border: none;
+            margin-bottom: 10px;
             border-radius: 6px;
-            padding: 6px 9px;
-            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .otp-badge {
+            display: inline-block;
+            background: #e6f4ea;
+            color: #137333;
+            border: 1px solid #81c995;
+            padding: 3px 8px;
+            border-radius: 5px;
             font-weight: bold;
-            cursor: pointer;
-            color: #ffffff;
-        }
-        .btn-block {
-            background: #dc2626;
-        }
-        .btn-unblock {
-            background: #16a34a;
-        }
-        .btn-del {
-            background: #475569;
-        }
-        .form-group {
-            margin-bottom: 11px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: bold;
-            color: #334155;
-            margin-bottom: 4px;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 9px 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
             font-size: 14px;
+            letter-spacing: 1px;
+            margin-top: 4px;
         }
-        .support-note {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px 12px;
+        .info-text p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #333;
+        }
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
             font-size: 12px;
-            color: #334155;
-            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        .block-btn {
+            background: #212529;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-<div class="admin-box">
-    <div class="admin-header">
-        <h2>Admin Panel</h2>
-        <span class="badge-control">ADMIN CONTROL</span>
+<div class="app-container">
+    <div class="header">
+        <h2>অ্যাডমিন প্যানেল</h2>
+        <span class="badge">ADMIN CONTROL</span>
     </div>
 
-    <div class="top-tabs">
-        <button class="top-tab active" data-tab="liveChat" onclick="switchAdminTab('liveChat')">Live Chat</button>
-        <button class="top-tab" data-tab="registrations" onclick="switchAdminTab('registrations')">Registrations</button>
-        <button class="top-tab" data-tab="blocks" onclick="switchAdminTab('blocks')">Code & Blocks</button>
-        <button class="top-tab" data-tab="friendsList" onclick="switchAdminTab('friendsList')">Friends List</button>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('chatTab', this)">লাইভ চ্যাট</button>
+        <button class="tab-btn" onclick="switchTab('otpTab', this)">কোড ও ব্লক</button>
+        <button class="tab-btn" onclick="switchTab('friendsTab', this)">বন্ধুদের তালিকা</button>
     </div>
 
-    <div id="tab-liveChat" class="tab-content active">
-        <div class="chat-toolbar">
-            <input type="text" id="adminSenderName" value="Mostakim (Admin)" placeholder="অ্যাডমিন নাম...">
-            <button class="danger-btn" onclick="deleteAllChats()">Delete all chats</button>
+    <div id="chatTab" class="tab-content active">
+        <div class="chat-controls">
+            <input type="text" id="adminName" value="Mostakim (Admin)" placeholder="আপনার নাম...">
+            <button class="clear-all-btn" onclick="clearAllChats()">সব চ্যাট মুছুন</button>
         </div>
 
-        <div id="adminChatFeed" class="feed-box">
-            <p style="text-align:center; color:#64748b; font-size:13px;">মেসেজ লোড হচ্ছে...</p>
+        <div class="messages" id="messages">
+            <p style="text-align:center; color:#777; font-size:13px;">মেসেজ লোড হচ্ছে...</p>
         </div>
 
-        <div class="send-row">
-            <input type="text" id="adminMsgInput" placeholder="Write a message..." onkeypress="if(event.key==='Enter') sendAdminMessage()">
-            <button class="primary-btn" onclick="sendAdminMessage()">Send</button>
-        </div>
-    </div>
-
-    <div id="tab-registrations" class="tab-content">
-        <div class="section-title">
-            <span>নতুন রেজিস্ট্রেশন ও কোড অনুরোধ (loginRequests)</span>
-            <span id="reqCount" class="count-pill">0</span>
-        </div>
-        <div id="loginRequestsList">
-            <p style="color:#64748b; font-size:13px;">লোড হচ্ছে...</p>
-        </div>
-
-        <div class="section-title" style="margin-top:18px;">
-            <span>নিবন্ধিত ফ্রেন্ড অ্যাকাউন্ট (friends)</span>
-            <span id="regFriendsCount" class="count-pill">0</span>
-        </div>
-        <div id="registeredFriendsList">
-            <p style="color:#64748b; font-size:13px;">লোড হচ্ছে...</p>
+        <div class="input-area">
+            <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendAdminMessage()">
+            <button class="send-btn" onclick="sendAdminMessage()">পাঠান</button>
         </div>
     </div>
 
-    <div id="tab-blocks" class="tab-content">
-        <div class="support-note">
-            ব্লক করা ইউজারদের সাপোর্ট ইমেইল নির্ধারিত আছে: <strong>chatmyfriend00@gmail.com</strong>
-        </div>
+    <div id="otpTab" class="tab-content">
+        <h4 style="margin-top:0; margin-bottom:10px;">লগইন ভেরিফিকেশন কোডসমূহ:</h4>
+        <div id="requestList" class="request-list">লোড হচ্ছে...</div>
 
-        <div class="form-group">
-            <label>ব্লক করার জন্য মোবাইল নম্বর:</label>
-            <input type="tel" id="blockPhoneInput" placeholder="017xxxxxxxx">
-        </div>
-        <button class="danger-btn" style="width:100%; padding:10px; font-size:14px;" onclick="blockUserByPhone()">নম্বর ব্লক করুন</button>
-
-        <div class="section-title" style="margin-top:16px;">
-            <span>ব্লক করা নম্বরের তালিকা (blockedUsers)</span>
-            <span id="blockedCount" class="count-pill">0</span>
-        </div>
-        <div id="blockedUsersList">
-            <p style="color:#64748b; font-size:13px;">লোড হচ্ছে...</p>
-        </div>
+        <h4 style="margin-top:18px; margin-bottom:10px;">ব্লক করা নম্বরসমূহ:</h4>
+        <div id="blockedList">লোড হচ্ছে...</div>
     </div>
 
-    <div id="tab-friendsList" class="tab-content">
-        <div class="form-group">
-            <label>Friend's name:</label>
-            <input type="text" id="manualFriendName" placeholder="Enter name...">
+    <div id="friendsTab" class="tab-content">
+        <div class="input-group">
+            <label>বন্ধুর নাম:</label>
+            <input type="text" id="name" placeholder="নাম লিখুন...">
         </div>
-        <div class="form-group">
-            <label>Mobile number:</label>
-            <input type="tel" id="manualFriendPhone" placeholder="017xxxxxxxx">
+        <div class="input-group">
+            <label>মোবাইল নম্বর:</label>
+            <input type="text" id="phone" placeholder="০১৭xxxxxxxx">
         </div>
-        <div class="form-group">
-            <label>Address:</label>
-            <input type="text" id="manualFriendAddress" placeholder="Enter address...">
+        <div class="input-group">
+            <label>ঠিকানা:</label>
+            <input type="text" id="address" placeholder="ঠিকানা লিখুন...">
         </div>
-        <button class="primary-btn" style="width:100%;" onclick="saveManualFriend()">Save information</button>
+        <button class="save-btn" onclick="saveFriendData()">তথ্য সেভ করুন</button>
 
-        <div class="section-title" style="margin-top:16px;">
-            <span>Saved list:</span>
-            <span id="savedDirCount" class="count-pill">0</span>
-        </div>
-        <div id="savedFriendsDir">
-            <p style="color:#64748b; font-size:13px;">লোড হচ্ছে...</p>
+        <div class="friend-list">
+            <h4 style="margin-bottom:10px;">সংরক্ষিত তালিকা:</h4>
+            <div id="friendList">লোড হচ্ছে...</div>
         </div>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
-        apiKey: "AIzaSyBZM3gK-kOw4dsVCF3se25dw6KBmsev6iM",
-        authDomain: "my-friend-64dd1.firebaseapp.com",
-        databaseURL: "https://my-friend-64dd1-default-rtdb.firebaseio.com",
-        projectId: "my-friend-64dd1",
-        storageBucket: "my-friend-64dd1.firebasestorage.app",
-        messagingSenderId: "500394479003",
-        appId: "1:500394479003:web:263a0314c31540b484253e"
+        apiKey: "AIzaSyA4evvXrczMpxLyDNmAOwN2yJe28OHlAMA",
+        authDomain: "my-chat-c6ec1.firebaseapp.com",
+        databaseURL: "https://my-chat-c6ec1-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "my-chat-c6ec1",
+        storageBucket: "my-chat-c6ec1.firebasestorage.app",
+        messagingSenderId: "975159962270",
+        appId: "1:975159962270:web:a21db3a93f5df137ece98f",
+        measurementId: "G-W60EGSZLRX"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-
     const chatRef = ref(db, 'chats');
-    const requestsRef = ref(db, 'loginRequests');
     const friendsRef = ref(db, 'friends');
+    const requestsRef = ref(db, 'loginRequests');
     const blockedRef = ref(db, 'blockedUsers');
-    const savedDirRef = ref(db, 'savedFriendsDirectory');
 
-    function normalizePhone(phone) {
-        return phone ? String(phone).replace(/[\s-]/g, "") : "";
-    }
-
-    function generateUserId(phone) {
-        const clean = normalizePhone(phone);
+    function buildUserIdFromPhone(phone) {
+        if (!phone) return "";
+        const clean = String(phone).replace(/[\s-]/g, "");
         return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
     }
 
-    function formatDateTime(ts) {
-        if (!ts) return "";
-        try {
-            return new Date(ts).toLocaleString("bn-BD", {
-                day: "2-digit",
-                month: "short",
-                hour: "2-digit",
-                minute: "2-digit"
-            });
-        } catch (e) {
-            return "";
-        }
-    }
-
-    window.switchAdminTab = function(tabName) {
-        document.querySelectorAll('.top-tab').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.tab === tabName);
-        });
-        document.querySelectorAll('.tab-content').forEach(sec => {
-            sec.classList.toggle('active', sec.id === 'tab-' + tabName);
-        });
+    window.switchTab = function(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
     };
 
+    onValue(requestsRef, (snapshot) => {
+        const reqDiv = document.getElementById('requestList');
+        reqDiv.innerHTML = "";
+
+        if (!snapshot.exists()) {
+            reqDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কোনো কোড রিকোয়েস্ট আসেনি।</p>";
+            return;
+        }
+
+        snapshot.forEach((child) => {
+            const phoneKey = child.key;
+            const req = child.val();
+            const uid = req.userId || buildUserIdFromPhone(req.phone || phoneKey);
+            const safeName = (req.name || 'অজানা').replace(/'/g, "\\'");
+
+            const item = document.createElement('div');
+            item.className = 'card-item';
+            item.innerHTML = `
+                <div class="info-text">
+                    <p><strong>নাম:</strong> ${req.name || 'অজানা'} (${uid})</p>
+                    <p><strong>মোবাইল:</strong> ${req.phone || phoneKey}</p>
+                    <div class="otp-badge">কোড: ${req.code}</div>
+                </div>
+                <div class="action-btns">
+                    <button class="block-btn" onclick="blockUser('${phoneKey}', '${safeName}', '${uid}')">ব্লক</button>
+                    <button class="delete-btn" onclick="deleteRequest('${phoneKey}')">মুছুন</button>
+                </div>
+            `;
+            reqDiv.appendChild(item);
+        });
+    });
+
+    window.deleteRequest = function(phoneKey) {
+        remove(ref(db, 'loginRequests/' + phoneKey));
+    };
+
+    window.blockUser = function(phoneKey, name, userId) {
+        const uid = userId || buildUserIdFromPhone(phoneKey);
+        if (confirm(`${name || phoneKey} (${uid}) নম্বরটি কি ব্লক করতে চান?`)) {
+            set(ref(db, 'blockedUsers/' + phoneKey), {
+                name: name || 'অজানা',
+                userId: uid,
+                phone: phoneKey,
+                blockedAt: Date.now()
+            });
+        }
+    };
+
+    window.unblockUser = function(phoneKey) {
+        remove(ref(db, 'blockedUsers/' + phoneKey));
+    };
+
+    onValue(blockedRef, (snapshot) => {
+        const bDiv = document.getElementById('blockedList');
+        bDiv.innerHTML = "";
+
+        if (!snapshot.exists()) {
+            bDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কেউ ব্লক করা নেই।</p>";
+            return;
+        }
+
+        snapshot.forEach((child) => {
+            const phoneKey = child.key;
+            const info = child.val();
+            const uid = info.userId || buildUserIdFromPhone(info.phone || phoneKey);
+
+            const card = document.createElement('div');
+            card.className = 'card-item';
+            card.innerHTML = `
+                <div class="info-text">
+                    <p><strong>নাম:</strong> ${info.name || 'অজানা'} (${uid})</p>
+                    <p><strong>মোবাইল:</strong> ${info.phone || phoneKey}</p>
+                </div>
+                <button class="save-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="unblockUser('${phoneKey}')">আনব্লক</button>
+            `;
+            bDiv.appendChild(card);
+        });
+    });
+
     window.sendAdminMessage = function() {
-        const senderInput = document.getElementById('adminSenderName');
-        const msgInput = document.getElementById('adminMsgInput');
-        const sender = (senderInput.value || "Mostakim (Admin)").trim();
-        const text = msgInput.value.trim();
+        const sender = document.getElementById('adminName').value.trim() || "Admin";
+        const text = document.getElementById('msgInput').value.trim();
         if (!text) return;
 
         push(chatRef, {
             type: 'text',
             sender: sender,
-            rawName: sender,
             to: 'all',
             toLabel: 'Everyone',
             text: text,
             isAdmin: true,
             time: Date.now()
         }).then(() => {
-            msgInput.value = '';
-        });
+            document.getElementById('msgInput').value = '';
+        }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
     };
 
-    window.deleteSingleChat = function(key) {
+    onValue(chatRef, (snapshot) => {
+        const msgBox = document.getElementById('messages');
+        msgBox.innerHTML = "";
+
+        if (!snapshot.exists()) {
+            msgBox.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>এখনো কোনো মেসেজ নেই।</p>";
+            return;
+        }
+
+        snapshot.forEach((child) => {
+            const key = child.key;
+            const m = child.val();
+            const uid = !m.isAdmin ? (m.userId || buildUserIdFromPhone(m.phone)) : "";
+            const baseName = m.rawName || m.sender;
+            const displaySender = (!m.isAdmin && uid && !String(m.sender).includes(uid))
+                ? `${baseName} (${uid})`
+                : m.sender;
+
+            const isPrivate = Boolean(m.to && m.to !== 'all' && !m.isAdmin);
+            const targetText = m.toLabel || m.to || 'Everyone';
+            const modeBadge = isPrivate
+                ? `<span class="dm-badge">PRIVATE → ${targetText}</span>`
+                : `<span class="pub-badge">PUBLIC</span>`;
+
+            const contentHtml = (m.type === 'audio' && m.audioData)
+                ? `<audio controls src="${m.audioData}"></audio>`
+                : `<div class="text">${m.text || ''}</div>`;
+
+            const div = document.createElement('div');
+            div.className = m.isAdmin ? 'msg admin-msg' : (isPrivate ? 'msg private-msg' : 'msg');
+            div.innerHTML = `
+                <div class="msg-body">
+                    <div class="sender">${displaySender}${modeBadge}</div>
+                    ${contentHtml}
+                </div>
+                <button class="del-msg-btn" title="মেসেজ মুছুন" onclick="deleteSingleMsg('${key}')">&times;</button>
+            `;
+            msgBox.appendChild(div);
+        });
+
+        msgBox.scrollTop = msgBox.scrollHeight;
+    });
+
+    window.deleteSingleMsg = function(key) {
         remove(ref(db, 'chats/' + key));
     };
 
-    window.deleteAllChats = function() {
-        if (confirm("আপনি কি নিশ্চিত যে সব চ্যাট মেসেজ মুছে ফেলতে চান?")) {
+    window.clearAllChats = function() {
+        if (confirm("আপনি কি সব চ্যাট হিস্ট্রি স্থায়ীভাবে মুছে ফেলতে চান?")) {
             remove(chatRef);
         }
     };
 
-    window.blockUserByPhone = function(rawPhone = "") {
-        const inputEl = document.getElementById('blockPhoneInput');
-        const clean = normalizePhone(rawPhone || inputEl.value);
-        if (!clean) {
-            alert("সঠিক মোবাইল নম্বর দিন।");
-            return;
-        }
-        set(ref(db, 'blockedUsers/' + clean), {
-            phone: clean,
-            userId: generateUserId(clean),
-            blockedAt: Date.now()
-        }).then(() => {
-            if (!rawPhone) inputEl.value = '';
-        });
-    };
-
-    window.unblockUserByPhone = function(phone) {
-        const clean = normalizePhone(phone);
-        if (!clean) return;
-        remove(ref(db, 'blockedUsers/' + clean));
-    };
-
-    window.deleteLoginRequest = function(key) {
-        remove(ref(db, 'loginRequests/' + key));
-    };
-
-    window.deleteRegisteredFriend = function(key) {
-        remove(ref(db, 'friends/' + key));
-    };
-
-    window.saveManualFriend = function() {
-        const nameEl = document.getElementById('manualFriendName');
-        const phoneEl = document.getElementById('manualFriendPhone');
-        const addrEl = document.getElementById('manualFriendAddress');
-
-        const name = nameEl.value.trim();
-        const phone = normalizePhone(phoneEl.value.trim());
-        const address = addrEl.value.trim();
+    window.saveFriendData = function() {
+        const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
 
         if (!name || !phone) {
-            alert("নাম ও মোবাইল নম্বর আবশ্যক।");
+            alert("দয়া করে নাম এবং মোবাইল নম্বর লিখুন!");
             return;
         }
 
-        const uid = generateUserId(phone);
-        set(ref(db, 'savedFriendsDirectory/' + phone), {
+        const uid = buildUserIdFromPhone(phone);
+
+        push(friendsRef, {
             name: name,
             userId: uid,
             phone: phone,
-            address: address,
-            savedAt: Date.now()
+            address: address
         }).then(() => {
-            nameEl.value = '';
-            phoneEl.value = '';
-            addrEl.value = '';
-        });
+            document.getElementById('name').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('address').value = '';
+            alert("তথ্য সেভ হয়েছে!");
+        }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
     };
 
-    window.deleteSavedDirFriend = function(key) {
-        remove(ref(db, 'savedFriendsDirectory/' + key));
-    };
+    onValue(friendsRef, (snapshot) => {
+        const listDiv = document.getElementById('friendList');
+        listDiv.innerHTML = "";
 
-    onValue(chatRef, (snap) => {
-        const feedEl = document.getElementById('adminChatFeed');
-        feedEl.innerHTML = "";
-
-        if (!snap.exists()) {
-            feedEl.innerHTML = "<p style='text-align:center; color:#64748b; font-size:13px;'>কোনো চ্যাট নেই।</p>";
+        if (!snapshot.exists()) {
+            listDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কোনো তথ্য সেভ করা নেই।</p>";
             return;
         }
 
-        snap.forEach((child) => {
+        snapshot.forEach((child) => {
             const key = child.key;
-            const m = child.val();
-            const isPrivate = Boolean(m.to && m.to !== "all" && !m.isAdmin);
-            const itemClass = m.isAdmin ? "feed-item admin-item" : (isPrivate ? "feed-item private-item" : "feed-item");
-            const modeTag = m.isAdmin
-                ? `<span class="tag-pub">ADMIN</span>`
-                : (isPrivate
-                    ? `<span class="tag-priv">PRIVATE → ${m.toLabel || m.to}</span>`
-                    : `<span class="tag-pub">PUBLIC</span>`);
+            const data = child.val();
+            const uid = data.userId || buildUserIdFromPhone(data.phone);
 
-            const bodyHtml = (m.type === 'audio' && m.audioData)
-                ? `<audio controls src="${m.audioData}" style="max-width:100%; height:34px; margin-top:4px;"></audio>`
-                : `<div class="item-text">${m.text || ''}</div>`;
-
-            const div = document.createElement('div');
-            div.className = itemClass;
-            div.innerHTML = `
-                <div style="flex:1; min-width:0;">
-                    <div class="item-meta">${m.sender || 'User'}${modeTag}</div>
-                    ${bodyHtml}
+            const card = document.createElement('div');
+            card.className = 'card-item';
+            card.innerHTML = `
+                <div class="info-text">
+                    <p><strong>নাম:</strong> ${data.name} ${uid ? `(${uid})` : ''}</p>
+                    <p><strong>মোবাইল:</strong> ${data.phone}</p>
+                    <p><strong>ঠিকানা:</strong> ${data.address || 'দেওয়া হয়নি'}</p>
                 </div>
-                <button class="del-x" title="Delete" onclick="deleteSingleChat('${key}')">×</button>
+                <button class="delete-btn" onclick="deleteFriend('${key}')">মুছুন</button>
             `;
-            feedEl.appendChild(div);
+            listDiv.appendChild(card);
         });
-
-        feedEl.scrollTop = feedEl.scrollHeight;
     });
 
-    onValue(requestsRef, (snap) => {
-        const listEl = document.getElementById('loginRequestsList');
-        const countEl = document.getElementById('reqCount');
-        listEl.innerHTML = "";
-
-        if (!snap.exists()) {
-            countEl.textContent = "0";
-            listEl.innerHTML = "<p style='color:#64748b; font-size:13px;'>নতুন কোনো রেজিস্ট্রেশন বা কোড অনুরোধ নেই।</p>";
-            return;
+    window.deleteFriend = function(key) {
+        if (confirm("নিশ্চিতভাবে মুছে ফেলবেন?")) {
+            remove(ref(db, 'friends/' + key));
         }
-
-        const items = [];
-        snap.forEach((child) => {
-            const val = child.val() || {};
-            const phone = normalizePhone(val.phone || child.key);
-            items.push({
-                key: child.key,
-                name: val.name || "Friend",
-                phone: phone,
-                userId: val.userId || generateUserId(phone),
-                code: val.code || "",
-                isRegistration: Boolean(val.isRegistration),
-                requestedAt: val.requestedAt || 0
-            });
-        });
-
-        items.sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
-        countEl.textContent = String(items.length);
-
-        items.forEach((item) => {
-            const regLabel = item.isRegistration ? "নতুন রেজিস্ট্রেশন" : "লগইন কোড অনুরোধ";
-            const div = document.createElement('div');
-            div.className = "list-card req-card";
-            div.innerHTML = `
-                <div>
-                    <div class="item-meta">${item.name} (${item.userId || 'ID'}) <span class="tag-pub">${regLabel}</span></div>
-                    <div class="item-sub">মোবাইল: ${item.phone} ${item.code ? `• কোড: ${item.code}` : ""}</div>
-                    <div class="item-sub">সময়: ${formatDateTime(item.requestedAt)}</div>
-                </div>
-                <div class="action-group">
-                    <button class="small-btn btn-block" onclick="blockUserByPhone('${item.phone}')">ব্লক</button>
-                    <button class="small-btn btn-del" onclick="deleteLoginRequest('${item.key}')">মুছুন</button>
-                </div>
-            `;
-            listEl.appendChild(div);
-        });
-    });
-
-    onValue(friendsRef, (snap) => {
-        const listEl = document.getElementById('registeredFriendsList');
-        const countEl = document.getElementById('regFriendsCount');
-        listEl.innerHTML = "";
-
-        if (!snap.exists()) {
-            countEl.textContent = "0";
-            listEl.innerHTML = "<p style='color:#64748b; font-size:13px;'>এখনো কোনো নিবন্ধিত ইউজার নেই।</p>";
-            return;
-        }
-
-        const items = [];
-        snap.forEach((child) => {
-            const val = child.val() || {};
-            const phone = normalizePhone(val.phone || child.key);
-            items.push({
-                key: child.key,
-                name: val.name || "Friend",
-                phone: phone,
-                userId: val.userId || generateUserId(phone),
-                time: val.registeredAt || val.lastLoginAt || 0
-            });
-        });
-
-        items.sort((a, b) => (b.time || 0) - (a.time || 0));
-        countEl.textContent = String(items.length);
-
-        items.forEach((item) => {
-            const div = document.createElement('div');
-            div.className = "list-card";
-            div.innerHTML = `
-                <div>
-                    <div class="item-meta">${item.name} (${item.userId || 'ID'})</div>
-                    <div class="item-sub">মোবাইল: ${item.phone}</div>
-                    <div class="item-sub">আপডেট: ${formatDateTime(item.time)}</div>
-                </div>
-                <div class="action-group">
-                    <button class="small-btn btn-block" onclick="blockUserByPhone('${item.phone}')">ব্লক</button>
-                    <button class="small-btn btn-del" onclick="deleteRegisteredFriend('${item.key}')">মুছুন</button>
-                </div>
-            `;
-            listEl.appendChild(div);
-        });
-    });
-
-    onValue(blockedRef, (snap) => {
-        const listEl = document.getElementById('blockedUsersList');
-        const countEl = document.getElementById('blockedCount');
-        listEl.innerHTML = "";
-
-        if (!snap.exists()) {
-            countEl.textContent = "0";
-            listEl.innerHTML = "<p style='color:#64748b; font-size:13px;'>কোনো নম্বর ব্লক করা নেই।</p>";
-            return;
-        }
-
-        const items = [];
-        snap.forEach((child) => {
-            const val = child.val() || {};
-            const phone = normalizePhone(val.phone || child.key);
-            items.push({
-                phone: phone,
-                userId: val.userId || generateUserId(phone),
-                blockedAt: val.blockedAt || 0
-            });
-        });
-
-        countEl.textContent = String(items.length);
-
-        items.forEach((item) => {
-            const div = document.createElement('div');
-            div.className = "list-card";
-            div.style.borderLeftColor = "#dc2626";
-            div.innerHTML = `
-                <div>
-                    <div class="item-meta">${item.phone} ${item.userId ? `(${item.userId})` : ""}</div>
-                    <div class="item-sub">ব্লক হয়েছে: ${formatDateTime(item.blockedAt)}</div>
-                </div>
-                <div class="action-group">
-                    <button class="small-btn btn-unblock" onclick="unblockUserByPhone('${item.phone}')">আনব্লক</button>
-                </div>
-            `;
-            listEl.appendChild(div);
-        });
-    });
-
-    onValue(savedDirRef, (snap) => {
-        const listEl = document.getElementById('savedFriendsDir');
-        const countEl = document.getElementById('savedDirCount');
-        listEl.innerHTML = "";
-
-        if (!snap.exists()) {
-            countEl.textContent = "0";
-            listEl.innerHTML = "<p style='color:#64748b; font-size:13px;'>কোনো তথ্য সংরক্ষিত নেই।</p>";
-            return;
-        }
-
-        const items = [];
-        snap.forEach((child) => {
-            const val = child.val() || {};
-            const phone = normalizePhone(val.phone || child.key);
-            items.push({
-                key: child.key,
-                name: val.name || "",
-                phone: phone,
-                userId: val.userId || generateUserId(phone),
-                address: val.address || ""
-            });
-        });
-
-        countEl.textContent = String(items.length);
-
-        items.forEach((item) => {
-            const div = document.createElement('div');
-            div.className = "list-card";
-            div.innerHTML = `
-                <div>
-                    <div class="item-meta">Name: ${item.name} (${item.userId})</div>
-                    <div class="item-sub">Mobile: ${item.phone}</div>
-                    <div class="item-sub">Address: ${item.address || "—"}</div>
-                </div>
-                <div class="action-group">
-                    <button class="small-btn btn-del" onclick="deleteSavedDirFriend('${item.key}')">Delete</button>
-                </div>
-            `;
-            listEl.appendChild(div);
-        });
-    });
+    };
 </script>
 
 </body>
