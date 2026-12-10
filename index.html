@@ -27,17 +27,17 @@
             --admin-msg-bg: rgba(219, 234, 254, 0.96);
             --priv-msg-bg: rgba(254, 243, 199, 0.96);
             --priv-msg-border: #d97706;
+            --grp-msg-bg: rgba(237, 233, 254, 0.96);
+            --grp-msg-border: #7c3aed;
             --notif-bg: #ecfdf5;
             --notif-border: #10b981;
             --notif-code-bg: #ffffff;
             --notif-text: #064e3b;
             --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 
-            /* ১নং: সবুজ ও সাদা গ্রেডিয়েন্ট গ্লসি */
-            --zone1-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 253, 245, 0.94) 55%, rgba(209, 250, 229, 0.95) 100%);
-            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(15, 118, 110, 0.10);
+            --zone1-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(236, 253, 245, 0.95) 55%, rgba(209, 250, 229, 0.96) 100%);
+            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(15, 118, 110, 0.12);
 
-            /* ২নং: ম্যাচিং কালার দিয়ে গ্লসি হেডার */
             --zone2-header: linear-gradient(180deg, #2dd4bf 0%, #0f766e 48%, #1d4ed8 100%);
             --zone2-shine: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(7, 26, 48, 0.35), 0 4px 12px rgba(15, 23, 42, 0.18);
         }
@@ -63,13 +63,15 @@
             --admin-msg-bg: rgba(23, 42, 77, 0.95);
             --priv-msg-bg: rgba(59, 43, 16, 0.95);
             --priv-msg-border: #f59e0b;
+            --grp-msg-bg: rgba(46, 28, 84, 0.95);
+            --grp-msg-border: #a78bfa;
             --notif-bg: #0f2922;
             --notif-border: #14b8a6;
             --notif-code-bg: #111827;
             --notif-text: #a7f3d0;
             --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 
-            --zone1-bg: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(19, 48, 44, 0.94) 55%, rgba(15, 39, 34, 0.96) 100%);
+            --zone1-bg: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(19, 48, 44, 0.95) 55%, rgba(15, 39, 34, 0.97) 100%);
             --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
 
             --zone2-header: linear-gradient(180deg, #14b8a6 0%, #0f766e 48%, #1e40af 100%);
@@ -115,7 +117,6 @@
             position: relative;
         }
 
-        /* ২নং: গ্লসি হেডার */
         .header {
             background: var(--zone2-header);
             color: #ffffff;
@@ -152,7 +153,6 @@
             z-index: 1;
         }
 
-        /* ৩নং: 3D গ্লসি বাটনসমূহ */
         .icon-btn, .logout-btn {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 100%);
             color: #ffffff;
@@ -318,7 +318,7 @@
             color: var(--text-main);
         }
 
-        .input-group input {
+        .input-group input, .input-group textarea {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid var(--border-color);
@@ -327,9 +327,10 @@
             border-radius: 9px;
             font-size: 14px;
             outline: none;
+            font-family: inherit;
         }
 
-        .input-group input:focus {
+        .input-group input:focus, .input-group textarea:focus {
             border-color: var(--primary);
         }
 
@@ -467,7 +468,6 @@
             position: relative;
         }
 
-        /* ১নং জোন: সার্চ বার, উইন্ডো ট্যাব ও ব্যানারে সবুজ-সাদা গ্রেডিয়েন্ট গ্লসি */
         .search-bar {
             display: flex;
             gap: 6px;
@@ -499,10 +499,9 @@
             box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
         }
 
-        /* ৩নং: খুঁজুন ও রিসেট 3D গ্লসি বাটন */
-        .search-btn, .clear-search-btn {
+        .search-btn, .clear-search-btn, .create-grp-btn {
             border-radius: 9px;
-            padding: 7px 11px;
+            padding: 7px 10px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
@@ -510,7 +509,7 @@
             transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
 
-        .search-btn:active, .clear-search-btn:active {
+        .search-btn:active, .clear-search-btn:active, .create-grp-btn:active {
             transform: translateY(2px);
         }
 
@@ -522,8 +521,12 @@
             text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
         }
 
-        .search-btn:active {
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #064e3b;
+        .create-grp-btn {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 55%, #5b21b6 100%);
+            color: #ffffff;
+            border: 1px solid #ddd6fe;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #4c1d95, 0 4px 8px rgba(124, 58, 237, 0.28);
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
         }
 
         .clear-search-btn {
@@ -533,10 +536,6 @@
             box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #64748b, 0 4px 8px rgba(15, 23, 42, 0.16);
         }
 
-        .clear-search-btn:active {
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2), 0 1px 0 #64748b;
-        }
-
         body.dark-theme .clear-search-btn {
             background: linear-gradient(180deg, #334155 0%, #1e293b 60%, #0f172a 100%);
             color: #f1f5f9;
@@ -544,7 +543,6 @@
             box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 3px 0 #020617;
         }
 
-        /* ১নং জোন: ট্যাব বারে সবুজ-সাদা গ্রেডিয়েন্ট গ্লসি */
         .window-tabs {
             display: flex;
             overflow-x: auto;
@@ -557,7 +555,6 @@
             z-index: 2;
         }
 
-        /* ৩নং: ট্যাব বাটনগুলোতে 3D গ্লসি কালার ম্যাচিং */
         .win-tab {
             background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%);
             color: #064e3b;
@@ -575,6 +572,13 @@
             transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
 
+        .win-tab.group-tab {
+            background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 55%, #ddd6fe 100%);
+            color: #4c1d95;
+            border-color: #c4b5fd;
+            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #7c3aed, 0 4px 8px rgba(124, 58, 237, 0.16);
+        }
+
         .win-tab:active {
             transform: translateY(2px);
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 1px 0 #16a34a;
@@ -588,6 +592,13 @@
             text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
         }
 
+        .win-tab.group-tab.active {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 55%, #5b21b6 100%);
+            color: #ffffff;
+            border-color: #ddd6fe;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #3b0764, 0 4px 10px rgba(124, 58, 237, 0.35);
+        }
+
         body.dark-theme .win-tab {
             background: linear-gradient(180deg, #1f293d 0%, #132a24 100%);
             color: #d1fae5;
@@ -595,11 +606,24 @@
             box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 3px 0 #042f2e;
         }
 
+        body.dark-theme .win-tab.group-tab {
+            background: linear-gradient(180deg, #2e1c54 0%, #1e1338 100%);
+            color: #ede9fe;
+            border-color: #8b5cf6;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 3px 0 #2e1065;
+        }
+
         body.dark-theme .win-tab.active {
             background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 60%, #1d4ed8 100%);
             color: #ffffff;
             border-color: #99f6e4;
             box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 3px 0 #020617;
+        }
+
+        body.dark-theme .win-tab.group-tab.active {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 60%, #4c1d95 100%);
+            color: #ffffff;
+            border-color: #ddd6fe;
         }
 
         .unread-dot {
@@ -612,7 +636,6 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.25);
         }
 
-        /* ১নং জোন: অ্যাক্টিভ উইন্ডো ব্যানারে সবুজ-সাদা গ্রেডিয়েন্ট গ্লসি */
         .active-window-banner {
             background: var(--zone1-bg);
             border-bottom: 1px solid rgba(16, 185, 129, 0.35);
@@ -639,6 +662,18 @@
             font-weight: bold;
             white-space: nowrap;
             box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #d97706;
+        }
+
+        .grp-mode-tag {
+            background: linear-gradient(180deg, #f5f3ff 0%, #ddd6fe 100%);
+            color: #5b21b6;
+            border: 1px solid #8b5cf6;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #6d28d9;
         }
 
         .pub-mode-tag {
@@ -728,6 +763,11 @@
             border-left: 3px solid var(--priv-msg-border);
         }
 
+        .msg.group-msg:not(.my-msg) {
+            background: var(--grp-msg-bg);
+            border-left: 3px solid var(--grp-msg-border);
+        }
+
         .msg .sender {
             font-size: 12px;
             font-weight: bold;
@@ -744,6 +784,17 @@
             background: var(--priv-msg-bg);
             color: #d97706;
             border: 1px solid var(--priv-msg-border);
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+
+        .grp-pill {
+            display: inline-block;
+            background: var(--grp-msg-bg);
+            color: var(--grp-msg-border);
+            border: 1px solid var(--grp-msg-border);
             font-size: 10px;
             padding: 1px 6px;
             border-radius: 10px;
@@ -810,7 +861,6 @@
             box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
         }
 
-        /* ৩নং: ভয়েস ও পাঠান 3D গ্লসি বাটন */
         .mic-btn {
             padding: 10px 12px;
             background: linear-gradient(180deg, #34d399 0%, #0f766e 55%, #115e59 100%);
@@ -855,6 +905,69 @@
         .send-btn:active {
             transform: translateY(2px);
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #1e3a8a;
+        }
+
+        /* প্রাইভেট গ্রুপ তৈরির মডাল */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 390px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .modal-head h4 {
+            margin: 0;
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .modal-close-btn {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
         }
     </style>
 </head>
@@ -941,8 +1054,9 @@
         </div>
 
         <div class="search-bar">
-            <input type="text" id="idSearchInput" placeholder="ID বা নাম লিখে খুঁজুন (যেমন: 2887 বা ID-2887)..." oninput="renderWindowTabs()" onkeypress="if(event.key==='Enter') searchAndOpenById()">
+            <input type="text" id="idSearchInput" placeholder="ID, নাম বা গ্রুপ খুঁজুন..." oninput="renderWindowTabs()" onkeypress="if(event.key==='Enter') searchAndOpenById()">
             <button type="button" class="search-btn" onclick="searchAndOpenById()">খুঁজুন</button>
+            <button type="button" class="create-grp-btn" onclick="openPrivateGroupModal()">+ প্রাইভেট গ্রুপ</button>
             <button type="button" class="clear-search-btn" onclick="clearIdSearch()">রিসেট</button>
         </div>
 
@@ -967,6 +1081,30 @@
             <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()">
             <button id="micBtn" class="mic-btn" onclick="toggleVoiceRecord()">ভয়েস</button>
             <button class="send-btn" onclick="sendMessage()">পাঠান</button>
+        </div>
+    </div>
+</div>
+
+<!-- প্রাইভেট গ্রুপ তৈরির মডাল -->
+<div id="privateGroupModal" class="modal-backdrop">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h4>নতুন প্রাইভেট গ্রুপ তৈরি</h4>
+            <button type="button" class="modal-close-btn" onclick="closePrivateGroupModal()">×</button>
+        </div>
+        <div class="input-group">
+            <label>গ্রুপের নাম *:</label>
+            <input type="text" id="newGroupName" placeholder="যেমন: VIP Friends বা Study Group">
+        </div>
+        <div class="input-group">
+            <label>অনুমোদিত সদস্যদের ID বা মোবাইল নম্বর *:</label>
+            <textarea id="newGroupMembers" rows="3" placeholder="যেমন: 5166, 9510 অথবা 017xxxxxxxx, 018xxxxxxxx"></textarea>
+            <div class="modal-hint">আপনার নিজের ID/নম্বর স্বয়ংক্রিয়ভাবে যুক্ত থাকবে। কমা (,) দিয়ে একাধিক সদস্যের শেষ ৪ ডিজিট ID বা ১১ ডিজিট মোবাইল নম্বর লিখুন।</div>
+        </div>
+        <div id="groupModalError" class="error-msg" style="margin-top:4px; margin-bottom:6px;"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="createPrivateGroup()">গ্রুপ তৈরি করুন</button>
+            <button type="button" class="clear-search-btn" onclick="closePrivateGroupModal()">বাতিল</button>
         </div>
     </div>
 </div>
@@ -998,6 +1136,7 @@
     const chatRef = ref(db, 'chats');
     const friendsRef = ref(db, 'friends');
     const requestsRef = ref(db, 'loginRequests');
+    const privateGroupsRef = ref(db, 'privateGroups');
 
     let authMode = "login";
     let currentFriendName = "";
@@ -1009,6 +1148,7 @@
 
     let activeWindow = "all";
     const knownUsersMap = new Map();
+    const privateGroupsMap = new Map();
     const unreadMap = new Map();
     let latestChatSnapshot = null;
 
@@ -1064,6 +1204,31 @@
     function generateUserId(phone) {
         const clean = normalizePhone(phone);
         return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
+    }
+
+    function normalizeMemberToken(rawToken) {
+        const cleaned = String(rawToken || "").trim().replace(/[\s-]/g, "");
+        if (!cleaned) return "";
+        if (/^id-\d+$/i.test(cleaned)) {
+            return cleaned.toUpperCase();
+        }
+        if (/^\d{4,}$/.test(cleaned)) {
+            return `ID-${cleaned.slice(-4)}`;
+        }
+        return "";
+    }
+
+    function isUserAllowedInGroup(group) {
+        if (!group) return false;
+        const myUid = (currentUserId || generateUserId(currentFriendPhone) || "").toUpperCase();
+        const myCleanPhone = normalizePhone(currentFriendPhone);
+        const members = Array.isArray(group.members) ? group.members : [];
+        const phones = Array.isArray(group.phones) ? group.phones : [];
+        return (
+            (myUid && members.includes(myUid)) ||
+            (myCleanPhone && phones.includes(myCleanPhone)) ||
+            (group.createdById && myUid && group.createdById === myUid)
+        );
     }
 
     function formatDisplayName(name, userId) {
@@ -1237,7 +1402,95 @@
         renderWindowTabs();
     }
 
+    window.openPrivateGroupModal = function() {
+        if (!currentFriendName || !currentFriendPhone) return;
+        document.getElementById('newGroupName').value = '';
+        document.getElementById('newGroupMembers').value = '';
+        document.getElementById('groupModalError').textContent = '';
+        document.getElementById('privateGroupModal').classList.add('open');
+    };
+
+    window.closePrivateGroupModal = function() {
+        document.getElementById('privateGroupModal').classList.remove('open');
+        document.getElementById('groupModalError').textContent = '';
+    };
+
+    window.createPrivateGroup = async function() {
+        const errEl = document.getElementById('groupModalError');
+        errEl.textContent = '';
+
+        if (!currentFriendName || !currentFriendPhone) {
+            errEl.textContent = 'আগে লগইন করুন।';
+            return;
+        }
+
+        const groupName = document.getElementById('newGroupName').value.trim();
+        const rawMembers = document.getElementById('newGroupMembers').value.trim();
+
+        if (!groupName) {
+            errEl.textContent = 'দয়া করে প্রাইভেট গ্রুপের নাম লিখুন।';
+            return;
+        }
+
+        const myCleanPhone = normalizePhone(currentFriendPhone);
+        const myUid = (currentUserId || generateUserId(myCleanPhone)).toUpperCase();
+
+        const memberSet = new Set();
+        const phoneSet = new Set();
+        if (myUid) memberSet.add(myUid);
+        if (myCleanPhone) phoneSet.add(myCleanPhone);
+
+        if (rawMembers) {
+            rawMembers.split(/[,;\n]+/).forEach((part) => {
+                const trimmed = part.trim();
+                const cleanNum = normalizePhone(trimmed);
+                if (isValidPhone(cleanNum)) {
+                    const normalizedP = cleanNum.startsWith("+88") ? cleanNum.slice(3) : cleanNum;
+                    phoneSet.add(normalizedP);
+                    const uidFromPhone = generateUserId(normalizedP);
+                    if (uidFromPhone) memberSet.add(uidFromPhone.toUpperCase());
+                } else {
+                    const uid = normalizeMemberToken(trimmed);
+                    if (uid) memberSet.add(uid);
+                }
+            });
+        }
+
+        if (memberSet.size < 1) {
+            errEl.textContent = 'সঠিক ID বা মোবাইল নম্বর লিখুন।';
+            return;
+        }
+
+        const newRef = push(privateGroupsRef);
+        const groupId = newRef.key;
+        const groupObj = {
+            groupId: groupId,
+            name: groupName,
+            members: Array.from(memberSet),
+            phones: Array.from(phoneSet),
+            createdBy: formatDisplayName(currentFriendName, myUid),
+            createdById: myUid,
+            createdAt: Date.now()
+        };
+
+        try {
+            await set(newRef, groupObj);
+            privateGroupsMap.set(groupId, groupObj);
+            closePrivateGroupModal();
+            openChatWindow(groupId);
+        } catch (err) {
+            errEl.textContent = 'গ্রুপ তৈরি করা যায়নি: ' + err.message;
+        }
+    };
+
     window.openChatWindow = function(winId) {
+        if (winId !== "all" && privateGroupsMap.has(winId)) {
+            const grp = privateGroupsMap.get(winId);
+            if (!isUserAllowedInGroup(grp)) {
+                alert("এই প্রাইভেট গ্রুপে আপনার প্রবেশের অনুমতি নেই।");
+                return;
+            }
+        }
         activeWindow = winId;
         unreadMap.set(winId, 0);
         updateWindowBanner();
@@ -1256,6 +1509,13 @@
             return;
         }
 
+        for (const grp of privateGroupsMap.values()) {
+            if (isUserAllowedInGroup(grp) && grp.name.toLowerCase().includes(rawQuery)) {
+                openChatWindow(grp.groupId);
+                return;
+            }
+        }
+
         const normalizedIdQuery = rawQuery.startsWith("id-") ? rawQuery.toUpperCase() : `ID-${rawQuery.replace(/^id-?/i, "")}`;
 
         for (const u of knownUsersMap.values()) {
@@ -1272,7 +1532,7 @@
             }
         }
 
-        alert("এই ID বা নামে কোনো ইউজার পাওয়া যায়নি।");
+        alert("এই ID, নাম বা প্রাইভেট গ্রুপ পাওয়া যায়নি।");
     };
 
     window.clearIdSearch = function() {
@@ -1290,6 +1550,13 @@
             badgeEl.textContent = "সবার জন্য";
             badgeEl.className = "pub-mode-tag";
             inputEl.placeholder = "Public Group-এ মেসেজ লিখুন...";
+        } else if (privateGroupsMap.has(activeWindow)) {
+            const grp = privateGroupsMap.get(activeWindow);
+            const memberCount = Array.isArray(grp.members) ? grp.members.length : 0;
+            titleEl.textContent = `প্রাইভেট গ্রুপ: ${grp.name} (${memberCount} জন)`;
+            badgeEl.textContent = "প্রাইভেট গ্রুপ";
+            badgeEl.className = "grp-mode-tag";
+            inputEl.placeholder = `${grp.name} গ্রুপে মেসেজ লিখুন...`;
         } else {
             const u = knownUsersMap.get(activeWindow);
             const label = u ? `${u.name} (${u.userId})` : activeWindow;
@@ -1317,6 +1584,25 @@
                 Public Group${pubBadge}
             </button>
         `;
+
+        const allowedGroups = Array.from(privateGroupsMap.values())
+            .filter(grp => isUserAllowedInGroup(grp))
+            .filter(grp => !q || grp.name.toLowerCase().includes(q))
+            .sort((a, b) => a.name.localeCompare(b.name, 'bn'));
+
+        allowedGroups.forEach((grp) => {
+            const isActive = activeWindow === grp.groupId;
+            const count = unreadMap.get(grp.groupId) || 0;
+            const badgeHtml = (!isActive && count > 0)
+                ? `<span class="unread-dot">${count}</span>`
+                : "";
+
+            html += `
+                <button class="win-tab group-tab ${isActive ? 'active' : ''}" onclick="openChatWindow('${grp.groupId}')">
+                    👥 ${grp.name}${badgeHtml}
+                </button>
+            `;
+        });
 
         const sortedUsers = Array.from(knownUsersMap.values())
             .filter(u => !currentUserId || u.userId !== currentUserId)
@@ -1350,6 +1636,15 @@
         if (!m.to || m.to === "all" || m.isAdmin) {
             return "all";
         }
+
+        if (m.chatType === "group" || privateGroupsMap.has(m.to)) {
+            const grp = privateGroupsMap.get(m.to);
+            if (grp && isUserAllowedInGroup(grp)) {
+                return m.to;
+            }
+            return null;
+        }
+
         const myCleanPhone = normalizePhone(currentFriendPhone);
         const msgSenderPhone = normalizePhone(m.phone);
         const msgSenderId = m.userId || (msgSenderPhone ? generateUserId(msgSenderPhone) : "");
@@ -1431,6 +1726,32 @@
             const r = child.val();
             registerKnownUser(r.name, r.phone || child.key, r.userId);
         });
+    });
+
+    onValue(privateGroupsRef, (snap) => {
+        privateGroupsMap.clear();
+        if (snap.exists()) {
+            snap.forEach((child) => {
+                const grp = child.val() || {};
+                const gid = grp.groupId || child.key;
+                privateGroupsMap.set(gid, {
+                    ...grp,
+                    groupId: gid,
+                    members: Array.isArray(grp.members) ? grp.members.map(x => String(x).toUpperCase()) : [],
+                    phones: Array.isArray(grp.phones) ? grp.phones.map(x => normalizePhone(x)) : []
+                });
+            });
+        }
+        if (activeWindow !== "all" && privateGroupsMap.has(activeWindow)) {
+            if (!isUserAllowedInGroup(privateGroupsMap.get(activeWindow))) {
+                activeWindow = "all";
+            }
+        }
+        updateWindowBanner();
+        renderWindowTabs();
+        if (latestChatSnapshot) {
+            renderMessagesFromSnapshot(latestChatSnapshot);
+        }
     });
 
     setupAdminMailLink("", "");
@@ -1635,6 +1956,7 @@
         activeWindow = "all";
         unreadMap.clear();
         dismissCodeNotif();
+        closePrivateGroupModal();
         document.getElementById('loginPass').value = '';
         document.getElementById('otpInput').value = '';
         document.getElementById('otpSection').style.display = 'none';
@@ -1646,12 +1968,21 @@
 
     function getActiveTargetInfo() {
         if (activeWindow === "all") {
-            return { to: "all", toLabel: "Everyone" };
+            return { to: "all", toLabel: "Everyone", chatType: "public" };
+        }
+        if (privateGroupsMap.has(activeWindow)) {
+            const grp = privateGroupsMap.get(activeWindow);
+            return {
+                to: activeWindow,
+                toLabel: grp ? grp.name : activeWindow,
+                chatType: "group"
+            };
         }
         const info = knownUsersMap.get(activeWindow);
         return {
             to: activeWindow,
-            toLabel: info ? `${info.name} (${info.userId})` : activeWindow
+            toLabel: info ? `${info.name} (${info.userId})` : activeWindow,
+            chatType: "private"
         };
     }
 
@@ -1685,6 +2016,7 @@
             phone: cleanPhone,
             to: target.to,
             toLabel: target.toLabel,
+            chatType: target.chatType,
             text: text,
             isAdmin: false,
             time: Date.now()
@@ -1759,6 +2091,7 @@
                             phone: cleanPhone,
                             to: target.to,
                             toLabel: target.toLabel,
+                            chatType: target.chatType,
                             isAdmin: false,
                             time: Date.now()
                         }).then(() => {
@@ -1862,35 +2195,52 @@
         renderWindowTabs();
 
         if (visibleMessages.length === 0) {
-            const emptyText = activeWindow === "all"
-                ? "Public Group-এ এখনো কোনো মেসেজ নেই।"
-                : "এই প্রাইভেট উইন্ডোতে এখনো কোনো মেসেজ নেই।";
+            let emptyText = "এই উইন্ডোতে এখনো কোনো মেসেজ নেই।";
+            if (activeWindow === "all") {
+                emptyText = "Public Group-এ এখনো কোনো মেসেজ নেই।";
+            } else if (privateGroupsMap.has(activeWindow)) {
+                emptyText = "এই প্রাইভেট গ্রুপে এখনো কোনো মেসেজ নেই।";
+            } else {
+                emptyText = "এই প্রাইভেট উইন্ডোতে এখনো কোনো মেসেজ নেই।";
+            }
             msgBox.innerHTML = `<p class='empty-chat-note'>${emptyText}</p>`;
             return;
         }
 
         visibleMessages.forEach((m) => {
             const isMine = isMessageFromMe(m);
-            const isPrivate = Boolean(m.to && m.to !== "all" && !m.isAdmin);
+            const isGroup = Boolean(m.chatType === "group" || (m.to && privateGroupsMap.has(m.to)));
+            const isPrivate = Boolean(!isGroup && m.to && m.to !== "all" && !m.isAdmin);
             const label = m.isAdmin
                 ? m.sender
                 : formatDisplayName(m.rawName || m.sender, m.userId || (m.phone ? generateUserId(m.phone) : ""));
 
-            const privateTag = isPrivate
-                ? `<span class="dm-pill">প্রাইভেট</span>`
-                : "";
+            let tagHtml = "";
+            if (isGroup) {
+                tagHtml = `<span class="grp-pill">গ্রুপ</span>`;
+            } else if (isPrivate) {
+                tagHtml = `<span class="dm-pill">প্রাইভেট</span>`;
+            }
 
             const div = document.createElement('div');
-            div.className = m.isAdmin
-                ? 'msg admin-msg'
-                : (isMine ? 'msg my-msg' : (isPrivate ? 'msg private-msg' : 'msg'));
+            if (m.isAdmin) {
+                div.className = 'msg admin-msg';
+            } else if (isMine) {
+                div.className = 'msg my-msg';
+            } else if (isGroup) {
+                div.className = 'msg group-msg';
+            } else if (isPrivate) {
+                div.className = 'msg private-msg';
+            } else {
+                div.className = 'msg';
+            }
 
             const contentHtml = (m.type === 'audio' && m.audioData)
                 ? `<audio controls src="${m.audioData}"></audio>`
                 : `<div class="text">${m.text || ''}</div>`;
 
             div.innerHTML = `
-                <div class="sender">${label}${privateTag}</div>
+                <div class="sender">${label}${tagHtml}</div>
                 ${contentHtml}
             `;
             msgBox.appendChild(div);
