@@ -640,6 +640,23 @@
             border-color: #ddd6fe;
         }
 
+        .presence-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .presence-dot.online {
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+        }
+
+        .presence-dot.offline {
+            background: #94a3b8;
+        }
+
         .unread-dot {
             background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
             color: #ffffff;
@@ -664,6 +681,28 @@
             flex-shrink: 0;
             z-index: 2;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        .status-pill-online {
+            background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+            border: 1px solid #22c55e;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-pill-offline {
+            background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: #475569;
+            border: 1px solid #94a3b8;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
         .dm-mode-tag {
@@ -702,7 +741,6 @@
             box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #059669;
         }
 
-        /* গ্রুপ জয়েন রিকোয়েস্ট ও অ্যাডমিন অ্যাপ্রুভাল বার */
         .group-action-bar {
             display: none;
             padding: 8px 12px;
@@ -1217,7 +1255,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, push, onValue, set, get, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBZM3gK-kOw4dsVCF3se25dw6KBmsev6iM",
@@ -1244,6 +1282,8 @@
     const requestsRef = ref(db, 'loginRequests');
     const privateGroupsRef = ref(db, 'privateGroups');
     const joinRequestsRef = ref(db, 'groupJoinRequests');
+    const presenceRef = ref(db, 'presence');
+    const connectedRef = ref(db, '.info/connected');
 
     let authMode = "login";
     let currentFriendName = "";
@@ -1252,11 +1292,13 @@
     let generatedCode = "";
     let isBlocked = false;
     let codeListenerUnsub = null;
+    let presenceConnUnsub = null;
 
     let activeWindow = "all";
     const knownUsersMap = new Map();
+    const presenceByPhoneMap = new Map(); // cleanPhone -> { online, lastSeen, userId, name }
     const privateGroupsMap = new Map();
-    const joinRequestsMap = new Map(); // groupId -> { userId: reqObj }
+    const joinRequestsMap = new Map();
     const unreadMap = new Map();
     let latestChatSnapshot = null;
 
@@ -1313,6 +1355,140 @@
         const clean = normalizePhone(phone);
         return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
     }
+
+    function formatLastSeen(ts) {
+        if (!ts) return "অফলাইন";
+        const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+        if (diffSec < 60) return `${diffSec}s আগে সিন`;
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m আগে সিন`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h আগে সিন`;
+        const diffDay = Math.floor(diffHr / 24);
+        return `${diffDay}d আগে সিন`;
+    }
+
+    function getUserPresenceByIdOrPhone(uid, phone) {
+        const cleanPhone = normalizePhone(phone);
+        if (cleanPhone && presenceByPhoneMap.has(cleanPhone)) {
+            return presenceByPhoneMap.get(cleanPhone);
+        }
+        const targetUid = String(uid || "").toUpperCase();
+        if (targetUid) {
+            for (const p of presenceByPhoneMap.values()) {
+                if (String(p.userId || "").toUpperCase() === targetUid) {
+                    return p;
+                }
+            }
+        }
+        return { online: false, lastSeen: 0 };
+    }
+
+    function startPresenceTracking(name, phone, userId) {
+        const cleanPhone = normalizePhone(phone);
+        const uid = (userId || generateUserId(cleanPhone)).toUpperCase();
+        if (!cleanPhone) return;
+
+        if (typeof presenceConnUnsub === "function") {
+            presenceConnUnsub();
+            presenceConnUnsub = null;
+        }
+
+        const userPresRef = ref(db, 'presence/' + cleanPhone);
+        const offlinePayload = {
+            name: name || "Friend",
+            userId: uid,
+            phone: cleanPhone,
+            online: false,
+            lastSeen: Date.now()
+        };
+
+        presenceConnUnsub = onValue(connectedRef, (snap) => {
+            if (!snap.val() || !currentFriendPhone || normalizePhone(currentFriendPhone) !== cleanPhone) {
+                return;
+            }
+            onDisconnect(userPresRef).set({
+                name: name || "Friend",
+                userId: uid,
+                phone: cleanPhone,
+                online: false,
+                lastSeen: Date.now()
+            }).then(() => {
+                set(userPresRef, {
+                    name: name || "Friend",
+                    userId: uid,
+                    phone: cleanPhone,
+                    online: document.visibilityState !== "hidden",
+                    lastSeen: Date.now()
+                }).catch(() => {});
+            }).catch(() => {});
+        });
+
+        set(userPresRef, {
+            name: name || "Friend",
+            userId: uid,
+            phone: cleanPhone,
+            online: document.visibilityState !== "hidden",
+            lastSeen: Date.now()
+        }).catch(() => {});
+    }
+
+    async function markCurrentUserOffline(phone, name, userId) {
+        const cleanPhone = normalizePhone(phone);
+        if (!cleanPhone) return;
+        const uid = (userId || generateUserId(cleanPhone)).toUpperCase();
+        try {
+            await set(ref(db, 'presence/' + cleanPhone), {
+                name: name || "Friend",
+                userId: uid,
+                phone: cleanPhone,
+                online: false,
+                lastSeen: Date.now()
+            });
+        } catch (e) {}
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (!currentFriendPhone || isBlocked) return;
+        const cleanPhone = normalizePhone(currentFriendPhone);
+        const uid = (currentUserId || generateUserId(cleanPhone)).toUpperCase();
+        const isVis = document.visibilityState !== "hidden";
+        set(ref(db, 'presence/' + cleanPhone), {
+            name: currentFriendName || "Friend",
+            userId: uid,
+            phone: cleanPhone,
+            online: isVis,
+            lastSeen: Date.now()
+        }).catch(() => {});
+    });
+
+    window.addEventListener("pagehide", () => {
+        if (currentFriendPhone) {
+            markCurrentUserOffline(currentFriendPhone, currentFriendName, currentUserId);
+        }
+    });
+
+    onValue(presenceRef, (snap) => {
+        presenceByPhoneMap.clear();
+        if (snap.exists()) {
+            snap.forEach((child) => {
+                const p = child.val() || {};
+                const cleanP = normalizePhone(p.phone || child.key);
+                if (cleanP) {
+                    presenceByPhoneMap.set(cleanP, {
+                        name: p.name || "Friend",
+                        userId: String(p.userId || generateUserId(cleanP)).toUpperCase(),
+                        phone: cleanP,
+                        online: Boolean(p.online),
+                        lastSeen: Number(p.lastSeen || 0)
+                    });
+                }
+            });
+        }
+        renderWindowTabs();
+        updateWindowBanner();
+        renderGroupActionBar();
+    });
 
     function normalizeMemberToken(rawToken) {
         const cleaned = String(rawToken || "").trim().replace(/[\s-]/g, "");
@@ -1517,9 +1693,9 @@
 
     function registerKnownUser(name, phone, userId) {
         const cleanPhone = normalizePhone(phone);
-        const uid = userId || generateUserId(cleanPhone);
+        const uid = (userId || generateUserId(cleanPhone)).toUpperCase();
         if (!uid) return;
-        if (currentUserId && uid === currentUserId) return;
+        if (currentUserId && uid === currentUserId.toUpperCase()) return;
 
         const cleanName = (name || "Friend").trim();
         knownUsersMap.set(uid, {
@@ -1732,8 +1908,14 @@
         const micBtn = document.getElementById('micBtn');
         const sendBtn = document.querySelector('.send-btn');
 
+        if (!titleEl || !badgeEl) return;
+
         if (activeWindow === "all") {
-            titleEl.textContent = "বর্তমান উইন্ডো: Public Group";
+            let onlineCount = 0;
+            presenceByPhoneMap.forEach((p) => {
+                if (p.online) onlineCount++;
+            });
+            titleEl.textContent = `বর্তমান উইন্ডো: Public Group (${onlineCount} জন অনলাইন)`;
             badgeEl.textContent = "সবার জন্য";
             badgeEl.className = "pub-mode-tag";
             inputEl.disabled = false;
@@ -1742,9 +1924,14 @@
             inputEl.placeholder = "Public Group-এ মেসেজ লিখুন...";
         } else if (privateGroupsMap.has(activeWindow)) {
             const grp = privateGroupsMap.get(activeWindow);
-            const memberCount = Array.isArray(grp.members) ? grp.members.length : 0;
+            const memberList = Array.isArray(grp.members) ? grp.members : [];
+            let grpOnline = 0;
+            memberList.forEach((mUid) => {
+                const st = getUserPresenceByIdOrPhone(mUid, "");
+                if (st.online) grpOnline++;
+            });
             const allowed = isUserAllowedInGroup(grp);
-            titleEl.textContent = `প্রাইভেট গ্রুপ: ${grp.name} (${memberCount} জন)`;
+            titleEl.textContent = `গ্রুপ: ${grp.name} (${grpOnline}/${memberList.length} অনলাইন)`;
             badgeEl.textContent = allowed ? (isGroupAdmin(grp) ? "গ্রুপ অ্যাডমিন" : "সদস্য") : "জয়েন রিকোয়েস্ট প্রয়োজন";
             badgeEl.className = "grp-mode-tag";
             inputEl.disabled = !allowed;
@@ -1755,10 +1942,16 @@
                 : "গ্রুপে যোগ হতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন...";
         } else {
             const u = knownUsersMap.get(activeWindow);
+            const pres = getUserPresenceByIdOrPhone(activeWindow, u ? u.phone : "");
             const label = u ? `${u.name} (${u.userId})` : activeWindow;
-            titleEl.textContent = `প্রাইভেট চ্যাট উইন্ডো: ${label}`;
-            badgeEl.textContent = "শুধু দুজনের মধ্যে";
-            badgeEl.className = "dm-mode-tag";
+            titleEl.textContent = `প্রাইভেট চ্যাট: ${label}`;
+            if (pres.online) {
+                badgeEl.textContent = "🟢 অনলাইন";
+                badgeEl.className = "status-pill-online";
+            } else {
+                badgeEl.textContent = `⚫ ${formatLastSeen(pres.lastSeen)}`;
+                badgeEl.className = "status-pill-offline";
+            }
             inputEl.disabled = false;
             micBtn.disabled = false;
             sendBtn.disabled = false;
@@ -1799,15 +1992,19 @@
 
         if (admin && pendingList.length > 0) {
             barEl.classList.add("show");
-            const itemsHtml = pendingList.map((r) => `
-                <div class="pending-item">
-                    <span><b>${r.name || 'Friend'}</b> (${r.userId}) জয়েন করতে চায়</span>
-                    <div class="pending-btns">
-                        <button type="button" class="allow-btn" onclick="approveJoinRequest('${grp.groupId}', '${r.userId}')">এলাও</button>
-                        <button type="button" class="reject-btn" onclick="rejectJoinRequest('${grp.groupId}', '${r.userId}')">বাতিল</button>
+            const itemsHtml = pendingList.map((r) => {
+                const st = getUserPresenceByIdOrPhone(r.userId, r.phone);
+                const dotClass = st.online ? "online" : "offline";
+                return `
+                    <div class="pending-item">
+                        <span><span class="presence-dot ${dotClass}"></span> <b>${r.name || 'Friend'}</b> (${r.userId}) জয়েন করতে চায়</span>
+                        <div class="pending-btns">
+                            <button type="button" class="allow-btn" onclick="approveJoinRequest('${grp.groupId}', '${r.userId}')">এলাও</button>
+                            <button type="button" class="reject-btn" onclick="rejectJoinRequest('${grp.groupId}', '${r.userId}')">বাতিল</button>
+                        </div>
                     </div>
-                </div>
-            `).join("");
+                `;
+            }).join("");
 
             barEl.innerHTML = `<div class="pending-list">${itemsHtml}</div>`;
         }
@@ -1857,7 +2054,7 @@
         });
 
         const sortedUsers = Array.from(knownUsersMap.values())
-            .filter(u => !currentUserId || u.userId !== currentUserId)
+            .filter(u => !currentUserId || u.userId !== currentUserId.toUpperCase())
             .filter(u => {
                 if (!q) return true;
                 return (
@@ -1865,7 +2062,12 @@
                     u.name.toLowerCase().includes(q)
                 );
             })
-            .sort((a, b) => a.name.localeCompare(b.name, 'bn'));
+            .sort((a, b) => {
+                const aOn = getUserPresenceByIdOrPhone(a.userId, a.phone).online ? 1 : 0;
+                const bOn = getUserPresenceByIdOrPhone(b.userId, b.phone).online ? 1 : 0;
+                if (aOn !== bOn) return bOn - aOn;
+                return a.name.localeCompare(b.name, 'bn');
+            });
 
         sortedUsers.forEach((u) => {
             const isActive = activeWindow === u.userId;
@@ -1874,9 +2076,13 @@
                 ? `<span class="unread-dot">${count}</span>`
                 : "";
 
+            const pres = getUserPresenceByIdOrPhone(u.userId, u.phone);
+            const dotClass = pres.online ? "online" : "offline";
+            const statusTitle = pres.online ? "অনলাইন" : formatLastSeen(pres.lastSeen);
+
             html += `
-                <button class="win-tab ${isActive ? 'active' : ''}" onclick="openChatWindow('${u.userId}')">
-                    🔒 ${u.name} (${u.userId})${badgeHtml}
+                <button class="win-tab ${isActive ? 'active' : ''}" title="${statusTitle}" onclick="openChatWindow('${u.userId}')">
+                    <span class="presence-dot ${dotClass}"></span> ${u.name} (${u.userId})${badgeHtml}
                 </button>
             `;
         });
@@ -1954,6 +2160,7 @@
         onValue(ref(db, 'blockedUsers/' + cleanPhone), (snap) => {
             if (snap.exists()) {
                 const blockedId = userId || generateUserId(cleanPhone);
+                markCurrentUserOffline(cleanPhone, currentFriendName, blockedId);
                 currentFriendPhone = "";
                 currentFriendName = "";
                 currentUserId = "";
@@ -2196,13 +2403,14 @@
         currentFriendPhone = phone;
         currentUserId = userId;
         setupAdminMailLink(userId, phone);
-        knownUsersMap.delete(userId);
+        knownUsersMap.delete(userId.toUpperCase());
         activeWindow = "all";
         updateWindowBanner();
         renderGroupActionBar();
         renderWindowTabs();
         updateSoundButtonUI();
         applyThemeMode(localStorage.getItem(THEME_KEY) || "light");
+        startPresenceTracking(name, phone, userId);
         document.getElementById('blockedScreen').style.display = 'none';
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('chatScreen').style.display = 'flex';
@@ -2212,7 +2420,12 @@
         }
     }
 
-    window.handleLogout = function() {
+    window.handleLogout = async function() {
+        await markCurrentUserOffline(currentFriendPhone, currentFriendName, currentUserId);
+        if (typeof presenceConnUnsub === "function") {
+            presenceConnUnsub();
+            presenceConnUnsub = null;
+        }
         localStorage.removeItem(STORAGE_KEY);
         sessionStorage.removeItem(STORAGE_KEY);
         currentFriendName = "";
