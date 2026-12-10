@@ -20,6 +20,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          printf '#!/usr/bin/env sh\nexec gradle "$@"\n' > gradlew
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
