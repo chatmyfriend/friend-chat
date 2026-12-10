@@ -1542,7 +1542,7 @@
         const valEl = document.getElementById('notifCodeValue');
         valEl.textContent = code;
         banner.style.display = 'block';
-        playRadarPulseSound(true);
+        playRapid4BeatSound(true);
     }
 
     window.dismissCodeNotif = function() {
@@ -1620,15 +1620,15 @@
         ensureAudioContext();
     }, { passive: true });
 
-    // Radar Pulse সাউন্ড সেট করা হয়েছে
-    function playRadarPulseSound(isCompact = false) {
+    // Rapid 4-Beat (র‍্যাপিড ৪-বিট) সাউন্ড সেট করা হয়েছে
+    function playRapid4BeatSound(isCompact = false) {
         if (isMuted) return;
         try {
             const ctx = ensureAudioContext();
             if (!ctx) return;
 
             const now = ctx.currentTime;
-            const hit = (freqStart, freqEnd, start, dur, type = "sawtooth", peak = 0.55) => {
+            const hit = (freqStart, freqEnd, start, dur, type = "square", peak = 0.55) => {
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = type;
@@ -1645,10 +1645,9 @@
                 osc.stop(now + start + dur + 0.02);
             };
 
-            hit(900, 1650, 0, 0.12, "sawtooth", 0.55);
-            hit(1650, 820, 0.13, 0.14, "sawtooth", 0.55);
-            if (!isCompact) {
-                hit(820, 1750, 0.28, 0.14, "square", 0.5);
+            const beats = isCompact ? 2 : 4;
+            for (let i = 0; i < beats; i++) {
+                hit(1046.5, 1396.9, i * 0.09, 0.07, "square", 0.52);
             }
         } catch (e) {}
     }
@@ -1670,7 +1669,7 @@
         isMuted = !isMuted;
         updateSoundButtonUI();
         if (!isMuted) {
-            playRadarPulseSound(true);
+            playRapid4BeatSound(true);
         }
     };
 
@@ -2671,7 +2670,7 @@
 
         isInitialLoad = false;
         if (shouldPlaySound) {
-            playRadarPulseSound(false);
+            playRapid4BeatSound(false);
         }
 
         windowCounts.forEach((totalInWin, winKey) => {
