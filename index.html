@@ -579,6 +579,13 @@
             box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #7c3aed, 0 4px 8px rgba(124, 58, 237, 0.16);
         }
 
+        .win-tab.locked-group-tab {
+            background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
+            color: #9a3412;
+            border-color: #fdba74;
+            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #ea580c, 0 4px 8px rgba(234, 88, 12, 0.16);
+        }
+
         .win-tab:active {
             transform: translateY(2px);
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 1px 0 #16a34a;
@@ -611,6 +618,13 @@
             color: #ede9fe;
             border-color: #8b5cf6;
             box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 3px 0 #2e1065;
+        }
+
+        body.dark-theme .win-tab.locked-group-tab {
+            background: linear-gradient(180deg, #431407 0%, #270c04 100%);
+            color: #fed7aa;
+            border-color: #ea580c;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 3px 0 #1c0802;
         }
 
         body.dark-theme .win-tab.active {
@@ -686,6 +700,97 @@
             font-weight: bold;
             white-space: nowrap;
             box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #059669;
+        }
+
+        /* গ্রুপ জয়েন রিকোয়েস্ট ও অ্যাডমিন অ্যাপ্রুভাল বার */
+        .group-action-bar {
+            display: none;
+            padding: 8px 12px;
+            background: var(--zone1-bg);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.3);
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .group-action-bar.show {
+            display: block;
+        }
+
+        .join-request-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .join-req-btn {
+            background: linear-gradient(180deg, #34d399 0%, #059669 55%, #047857 100%);
+            color: #ffffff;
+            border: 1px solid #a7f3d0;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 0 #064e3b;
+        }
+
+        .join-req-btn:disabled {
+            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+            border-color: #e2e8f0;
+            color: #1e293b;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .pending-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pending-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .pending-btns {
+            display: flex;
+            gap: 5px;
+        }
+
+        .allow-btn {
+            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+            color: #ffffff;
+            border: 1px solid #a7f3d0;
+            border-radius: 7px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #064e3b;
+        }
+
+        .reject-btn {
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+            color: #ffffff;
+            border: 1px solid #fecaca;
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #7f1d1d;
         }
 
         .messages-wrapper {
@@ -907,7 +1012,6 @@
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #1e3a8a;
         }
 
-        /* প্রাইভেট গ্রুপ তৈরির মডাল */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -1069,6 +1173,8 @@
             <span id="activeWindowBadge" class="pub-mode-tag">সবার জন্য</span>
         </div>
 
+        <div id="groupActionBar" class="group-action-bar"></div>
+
         <div class="messages-wrapper">
             <div class="messages" id="messages">
                 <p class="empty-chat-note">মেসেজ লোড হচ্ছে...</p>
@@ -1097,9 +1203,9 @@
             <input type="text" id="newGroupName" placeholder="যেমন: VIP Friends বা Study Group">
         </div>
         <div class="input-group">
-            <label>অনুমোদিত সদস্যদের ID বা মোবাইল নম্বর *:</label>
-            <textarea id="newGroupMembers" rows="3" placeholder="যেমন: 5166, 9510 অথবা 017xxxxxxxx, 018xxxxxxxx"></textarea>
-            <div class="modal-hint">আপনার নিজের ID/নম্বর স্বয়ংক্রিয়ভাবে যুক্ত থাকবে। কমা (,) দিয়ে একাধিক সদস্যের শেষ ৪ ডিজিট ID বা ১১ ডিজিট মোবাইল নম্বর লিখুন।</div>
+            <label>শুরুর সদস্যদের ID বা মোবাইল নম্বর (ঐচ্ছিক):</label>
+            <textarea id="newGroupMembers" rows="2" placeholder="যেমন: 5166, 9510 অথবা 017xxxxxxxx"></textarea>
+            <div class="modal-hint">অন্যরা চাইলে প্রাইভেট গ্রুপে “জয়েন রিকোয়েস্ট” পাঠাতে পারবে এবং আপনি অ্যাডমিন হিসেবে “এলাও” করলে তারা যুক্ত হবে।</div>
         </div>
         <div id="groupModalError" class="error-msg" style="margin-top:4px; margin-bottom:6px;"></div>
         <div class="modal-actions">
@@ -1111,7 +1217,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, push, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBZM3gK-kOw4dsVCF3se25dw6KBmsev6iM",
@@ -1137,6 +1243,7 @@
     const friendsRef = ref(db, 'friends');
     const requestsRef = ref(db, 'loginRequests');
     const privateGroupsRef = ref(db, 'privateGroups');
+    const joinRequestsRef = ref(db, 'groupJoinRequests');
 
     let authMode = "login";
     let currentFriendName = "";
@@ -1149,6 +1256,7 @@
     let activeWindow = "all";
     const knownUsersMap = new Map();
     const privateGroupsMap = new Map();
+    const joinRequestsMap = new Map(); // groupId -> { userId: reqObj }
     const unreadMap = new Map();
     let latestChatSnapshot = null;
 
@@ -1229,6 +1337,26 @@
             (myCleanPhone && phones.includes(myCleanPhone)) ||
             (group.createdById && myUid && group.createdById === myUid)
         );
+    }
+
+    function isGroupAdmin(group) {
+        if (!group) return false;
+        const myUid = (currentUserId || generateUserId(currentFriendPhone) || "").toUpperCase();
+        const myCleanPhone = normalizePhone(currentFriendPhone);
+        const admins = Array.isArray(group.admins) ? group.admins : [];
+        const adminPhones = Array.isArray(group.adminPhones) ? group.adminPhones : [];
+        return (
+            (group.createdById && myUid && group.createdById === myUid) ||
+            (myUid && admins.includes(myUid)) ||
+            (myCleanPhone && adminPhones.includes(myCleanPhone))
+        );
+    }
+
+    function hasUserRequestedJoin(groupId) {
+        const myUid = (currentUserId || generateUserId(currentFriendPhone) || "").toUpperCase();
+        if (!myUid) return false;
+        const reqsForGrp = joinRequestsMap.get(groupId);
+        return Boolean(reqsForGrp && reqsForGrp[myUid]);
     }
 
     function formatDisplayName(name, userId) {
@@ -1456,11 +1584,6 @@
             });
         }
 
-        if (memberSet.size < 1) {
-            errEl.textContent = 'সঠিক ID বা মোবাইল নম্বর লিখুন।';
-            return;
-        }
-
         const newRef = push(privateGroupsRef);
         const groupId = newRef.key;
         const groupObj = {
@@ -1468,6 +1591,8 @@
             name: groupName,
             members: Array.from(memberSet),
             phones: Array.from(phoneSet),
+            admins: myUid ? [myUid] : [],
+            adminPhones: myCleanPhone ? [myCleanPhone] : [],
             createdBy: formatDisplayName(currentFriendName, myUid),
             createdById: myUid,
             createdAt: Date.now()
@@ -1483,17 +1608,77 @@
         }
     };
 
-    window.openChatWindow = function(winId) {
-        if (winId !== "all" && privateGroupsMap.has(winId)) {
-            const grp = privateGroupsMap.get(winId);
-            if (!isUserAllowedInGroup(grp)) {
-                alert("এই প্রাইভেট গ্রুপে আপনার প্রবেশের অনুমতি নেই।");
-                return;
-            }
+    window.sendGroupJoinRequest = async function(groupId) {
+        if (!currentFriendName || !currentFriendPhone) return;
+        const grp = privateGroupsMap.get(groupId);
+        if (!grp) return;
+
+        const cleanPhone = normalizePhone(currentFriendPhone);
+        const uid = (currentUserId || generateUserId(cleanPhone)).toUpperCase();
+        if (!uid) return;
+
+        if (isUserAllowedInGroup(grp)) {
+            openChatWindow(groupId);
+            return;
         }
+
+        try {
+            await set(ref(db, `groupJoinRequests/${groupId}/${uid}`), {
+                userId: uid,
+                name: currentFriendName,
+                phone: cleanPhone,
+                requestedAt: Date.now()
+            });
+            renderGroupActionBar();
+        } catch (err) {
+            alert("জয়েন রিকোয়েস্ট পাঠানো যায়নি: " + err.message);
+        }
+    };
+
+    window.approveJoinRequest = async function(groupId, reqUserId) {
+        const grp = privateGroupsMap.get(groupId);
+        if (!grp || !isGroupAdmin(grp)) return;
+
+        const reqsForGrp = joinRequestsMap.get(groupId) || {};
+        const reqInfo = reqsForGrp[reqUserId];
+        if (!reqInfo) return;
+
+        const cleanUid = String(reqInfo.userId || reqUserId).toUpperCase();
+        const cleanPhone = normalizePhone(reqInfo.phone);
+
+        const nextMembers = new Set(Array.isArray(grp.members) ? grp.members.map(m => String(m).toUpperCase()) : []);
+        const nextPhones = new Set(Array.isArray(grp.phones) ? grp.phones.map(p => normalizePhone(p)) : []);
+
+        if (cleanUid) nextMembers.add(cleanUid);
+        if (cleanPhone) nextPhones.add(cleanPhone);
+
+        try {
+            await set(ref(db, `privateGroups/${groupId}/members`), Array.from(nextMembers));
+            await set(ref(db, `privateGroups/${groupId}/phones`), Array.from(nextPhones));
+            await remove(ref(db, `groupJoinRequests/${groupId}/${cleanUid}`));
+        } catch (err) {
+            alert("অ্যাপ্রুভ করতে সমস্যা হয়েছে: " + err.message);
+        }
+    };
+
+    window.rejectJoinRequest = async function(groupId, reqUserId) {
+        const grp = privateGroupsMap.get(groupId);
+        if (!grp || !isGroupAdmin(grp)) return;
+
+        try {
+            await remove(ref(db, `groupJoinRequests/${groupId}/${String(reqUserId).toUpperCase()}`));
+        } catch (err) {
+            alert("রিকোয়েস্ট বাতিল করা যায়নি: " + err.message);
+        }
+    };
+
+    window.openChatWindow = function(winId) {
         activeWindow = winId;
-        unreadMap.set(winId, 0);
+        if (winId === "all" || !privateGroupsMap.has(winId) || isUserAllowedInGroup(privateGroupsMap.get(winId))) {
+            unreadMap.set(winId, 0);
+        }
         updateWindowBanner();
+        renderGroupActionBar();
         renderWindowTabs();
         if (latestChatSnapshot) {
             renderMessagesFromSnapshot(latestChatSnapshot);
@@ -1510,7 +1695,7 @@
         }
 
         for (const grp of privateGroupsMap.values()) {
-            if (isUserAllowedInGroup(grp) && grp.name.toLowerCase().includes(rawQuery)) {
+            if (grp.name.toLowerCase().includes(rawQuery)) {
                 openChatWindow(grp.groupId);
                 return;
             }
@@ -1544,26 +1729,87 @@
         const titleEl = document.getElementById('activeWindowTitle');
         const badgeEl = document.getElementById('activeWindowBadge');
         const inputEl = document.getElementById('msgInput');
+        const micBtn = document.getElementById('micBtn');
+        const sendBtn = document.querySelector('.send-btn');
 
         if (activeWindow === "all") {
             titleEl.textContent = "বর্তমান উইন্ডো: Public Group";
             badgeEl.textContent = "সবার জন্য";
             badgeEl.className = "pub-mode-tag";
+            inputEl.disabled = false;
+            micBtn.disabled = false;
+            sendBtn.disabled = false;
             inputEl.placeholder = "Public Group-এ মেসেজ লিখুন...";
         } else if (privateGroupsMap.has(activeWindow)) {
             const grp = privateGroupsMap.get(activeWindow);
             const memberCount = Array.isArray(grp.members) ? grp.members.length : 0;
+            const allowed = isUserAllowedInGroup(grp);
             titleEl.textContent = `প্রাইভেট গ্রুপ: ${grp.name} (${memberCount} জন)`;
-            badgeEl.textContent = "প্রাইভেট গ্রুপ";
+            badgeEl.textContent = allowed ? (isGroupAdmin(grp) ? "গ্রুপ অ্যাডমিন" : "সদস্য") : "জয়েন রিকোয়েস্ট প্রয়োজন";
             badgeEl.className = "grp-mode-tag";
-            inputEl.placeholder = `${grp.name} গ্রুপে মেসেজ লিখুন...`;
+            inputEl.disabled = !allowed;
+            micBtn.disabled = !allowed;
+            sendBtn.disabled = !allowed;
+            inputEl.placeholder = allowed
+                ? `${grp.name} গ্রুপে মেসেজ লিখুন...`
+                : "গ্রুপে যোগ হতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন...";
         } else {
             const u = knownUsersMap.get(activeWindow);
             const label = u ? `${u.name} (${u.userId})` : activeWindow;
             titleEl.textContent = `প্রাইভেট চ্যাট উইন্ডো: ${label}`;
             badgeEl.textContent = "শুধু দুজনের মধ্যে";
             badgeEl.className = "dm-mode-tag";
+            inputEl.disabled = false;
+            micBtn.disabled = false;
+            sendBtn.disabled = false;
             inputEl.placeholder = `${u ? u.name : 'বন্ধু'}-কে প্রাইভেট মেসেজ লিখুন...`;
+        }
+    }
+
+    function renderGroupActionBar() {
+        const barEl = document.getElementById('groupActionBar');
+        if (!barEl) return;
+
+        barEl.innerHTML = "";
+        barEl.classList.remove("show");
+
+        if (!activeWindow || activeWindow === "all" || !privateGroupsMap.has(activeWindow)) {
+            return;
+        }
+
+        const grp = privateGroupsMap.get(activeWindow);
+        const allowed = isUserAllowedInGroup(grp);
+        const admin = isGroupAdmin(grp);
+        const reqsObj = joinRequestsMap.get(grp.groupId) || {};
+        const pendingList = Object.values(reqsObj);
+
+        if (!allowed) {
+            const alreadyRequested = hasUserRequestedJoin(grp.groupId);
+            barEl.classList.add("show");
+            barEl.innerHTML = `
+                <div class="join-request-box">
+                    <span>🔒 আপনি এখনো <b>${grp.name}</b> গ্রুপের সদস্য নন।</span>
+                    <button type="button" class="join-req-btn" ${alreadyRequested ? 'disabled' : ''} onclick="sendGroupJoinRequest('${grp.groupId}')">
+                        ${alreadyRequested ? '✓ রিকোয়েস্ট পাঠানো হয়েছে' : 'জয়েন রিকোয়েস্ট'}
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        if (admin && pendingList.length > 0) {
+            barEl.classList.add("show");
+            const itemsHtml = pendingList.map((r) => `
+                <div class="pending-item">
+                    <span><b>${r.name || 'Friend'}</b> (${r.userId}) জয়েন করতে চায়</span>
+                    <div class="pending-btns">
+                        <button type="button" class="allow-btn" onclick="approveJoinRequest('${grp.groupId}', '${r.userId}')">এলাও</button>
+                        <button type="button" class="reject-btn" onclick="rejectJoinRequest('${grp.groupId}', '${r.userId}')">বাতিল</button>
+                    </div>
+                </div>
+            `).join("");
+
+            barEl.innerHTML = `<div class="pending-list">${itemsHtml}</div>`;
         }
     }
 
@@ -1585,21 +1831,27 @@
             </button>
         `;
 
-        const allowedGroups = Array.from(privateGroupsMap.values())
-            .filter(grp => isUserAllowedInGroup(grp))
+        const visibleGroups = Array.from(privateGroupsMap.values())
             .filter(grp => !q || grp.name.toLowerCase().includes(q))
             .sort((a, b) => a.name.localeCompare(b.name, 'bn'));
 
-        allowedGroups.forEach((grp) => {
+        visibleGroups.forEach((grp) => {
+            const allowed = isUserAllowedInGroup(grp);
             const isActive = activeWindow === grp.groupId;
-            const count = unreadMap.get(grp.groupId) || 0;
+            const count = allowed ? (unreadMap.get(grp.groupId) || 0) : 0;
             const badgeHtml = (!isActive && count > 0)
                 ? `<span class="unread-dot">${count}</span>`
                 : "";
 
+            const tabClass = allowed
+                ? `win-tab group-tab ${isActive ? 'active' : ''}`
+                : `win-tab locked-group-tab ${isActive ? 'active' : ''}`;
+
+            const iconLabel = allowed ? "👥" : "➕";
+
             html += `
-                <button class="win-tab group-tab ${isActive ? 'active' : ''}" onclick="openChatWindow('${grp.groupId}')">
-                    👥 ${grp.name}${badgeHtml}
+                <button class="${tabClass}" onclick="openChatWindow('${grp.groupId}')">
+                    ${iconLabel} ${grp.name}${badgeHtml}
                 </button>
             `;
         });
@@ -1738,20 +1990,33 @@
                     ...grp,
                     groupId: gid,
                     members: Array.isArray(grp.members) ? grp.members.map(x => String(x).toUpperCase()) : [],
-                    phones: Array.isArray(grp.phones) ? grp.phones.map(x => normalizePhone(x)) : []
+                    phones: Array.isArray(grp.phones) ? grp.phones.map(x => normalizePhone(x)) : [],
+                    admins: Array.isArray(grp.admins) ? grp.admins.map(x => String(x).toUpperCase()) : [],
+                    adminPhones: Array.isArray(grp.adminPhones) ? grp.adminPhones.map(x => normalizePhone(x)) : []
                 });
             });
         }
-        if (activeWindow !== "all" && privateGroupsMap.has(activeWindow)) {
-            if (!isUserAllowedInGroup(privateGroupsMap.get(activeWindow))) {
-                activeWindow = "all";
-            }
-        }
         updateWindowBanner();
+        renderGroupActionBar();
         renderWindowTabs();
         if (latestChatSnapshot) {
             renderMessagesFromSnapshot(latestChatSnapshot);
         }
+    });
+
+    onValue(joinRequestsRef, (snap) => {
+        joinRequestsMap.clear();
+        if (snap.exists()) {
+            snap.forEach((grpSnap) => {
+                const gid = grpSnap.key;
+                const reqMap = {};
+                grpSnap.forEach((uSnap) => {
+                    reqMap[String(uSnap.key).toUpperCase()] = uSnap.val() || {};
+                });
+                joinRequestsMap.set(gid, reqMap);
+            });
+        }
+        renderGroupActionBar();
     });
 
     setupAdminMailLink("", "");
@@ -1934,6 +2199,7 @@
         knownUsersMap.delete(userId);
         activeWindow = "all";
         updateWindowBanner();
+        renderGroupActionBar();
         renderWindowTabs();
         updateSoundButtonUI();
         applyThemeMode(localStorage.getItem(THEME_KEY) || "light");
@@ -1986,7 +2252,19 @@
         };
     }
 
+    function canSendInActiveWindow() {
+        if (activeWindow === "all") return true;
+        if (privateGroupsMap.has(activeWindow)) {
+            return isUserAllowedInGroup(privateGroupsMap.get(activeWindow));
+        }
+        return true;
+    }
+
     window.sendMessage = async function() {
+        if (!canSendInActiveWindow()) {
+            alert("এই প্রাইভেট গ্রুপে মেসেজ পাঠাতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন।");
+            return;
+        }
         const text = document.getElementById('msgInput').value.trim();
         if (!text || !currentFriendName || !currentFriendPhone) return;
 
@@ -2028,6 +2306,10 @@
     };
 
     window.toggleVoiceRecord = async function() {
+        if (!canSendInActiveWindow()) {
+            alert("এই প্রাইভেট গ্রুপে ভয়েস পাঠাতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন।");
+            return;
+        }
         const statusEl = document.getElementById('voiceStatus');
         const micBtn = document.getElementById('micBtn');
 
@@ -2139,6 +2421,12 @@
 
         const msgBox = document.getElementById('messages');
         msgBox.innerHTML = "";
+
+        if (activeWindow !== "all" && privateGroupsMap.has(activeWindow) && !isUserAllowedInGroup(privateGroupsMap.get(activeWindow))) {
+            msgBox.innerHTML = "<p class='empty-chat-note'>এই প্রাইভেট গ্রুপে যোগ হতে “জয়েন রিকোয়েস্ট” পাঠান এবং অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।</p>";
+            isInitialLoad = false;
+            return;
+        }
 
         if (!snapshot.exists()) {
             msgBox.innerHTML = "<p class='empty-chat-note'>এখনো কোনো মেসেজ নেই।</p>";
