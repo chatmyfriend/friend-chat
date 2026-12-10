@@ -32,6 +32,14 @@
             --notif-code-bg: #ffffff;
             --notif-text: #064e3b;
             --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+
+            /* ১নং: সবুজ ও সাদা গ্রেডিয়েন্ট গ্লসি */
+            --zone1-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 253, 245, 0.94) 55%, rgba(209, 250, 229, 0.95) 100%);
+            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(15, 118, 110, 0.10);
+
+            /* ২নং: ম্যাচিং কালার দিয়ে গ্লসি হেডার */
+            --zone2-header: linear-gradient(180deg, #2dd4bf 0%, #0f766e 48%, #1d4ed8 100%);
+            --zone2-shine: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(7, 26, 48, 0.35), 0 4px 12px rgba(15, 23, 42, 0.18);
         }
 
         body.dark-theme {
@@ -60,6 +68,12 @@
             --notif-code-bg: #111827;
             --notif-text: #a7f3d0;
             --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+            --zone1-bg: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(19, 48, 44, 0.94) 55%, rgba(15, 39, 34, 0.96) 100%);
+            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
+
+            --zone2-header: linear-gradient(180deg, #14b8a6 0%, #0f766e 48%, #1e40af 100%);
+            --zone2-shine: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(3, 7, 18, 0.55), 0 4px 12px rgba(0, 0, 0, 0.45);
         }
 
         * {
@@ -101,8 +115,9 @@
             position: relative;
         }
 
+        /* ২নং: গ্লসি হেডার */
         .header {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: var(--zone2-header);
             color: #ffffff;
             padding: 13px 15px;
             display: flex;
@@ -113,29 +128,54 @@
             gap: 8px;
             flex-shrink: 0;
             z-index: 2;
+            box-shadow: var(--zone2-shine);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.02));
+            pointer-events: none;
         }
 
         .header-actions {
             display: flex;
             gap: 6px;
             align-items: center;
+            position: relative;
+            z-index: 1;
         }
 
+        /* ৩নং: 3D গ্লসি বাটনসমূহ */
         .icon-btn, .logout-btn {
-            background: rgba(255, 255, 255, 0.2);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 100%);
             color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.45);
             padding: 5px 9px;
-            border-radius: 8px;
+            border-radius: 9px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 rgba(15, 23, 42, 0.35), 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .icon-btn:active, .logout-btn:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(15, 23, 42, 0.35);
         }
 
         .icon-btn.muted {
-            background: rgba(220, 38, 38, 0.9);
-            border-color: transparent;
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+            border-color: rgba(254, 202, 202, 0.7);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 3px 0 #7f1d1d, 0 4px 8px rgba(127, 29, 29, 0.35);
         }
 
         .login-screen, .blocked-screen {
@@ -179,14 +219,22 @@
         }
 
         .theme-pill-btn {
-            background: var(--bg-subtle);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #ffffff 0%, #dcfce7 100%);
+            color: #064e3b;
+            border: 1px solid #86efac;
             border-radius: 999px;
             padding: 5px 12px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #15803d;
+        }
+
+        body.dark-theme .theme-pill-btn {
+            background: linear-gradient(180deg, #1f293d 0%, #111827 100%);
+            color: #a7f3d0;
+            border-color: #0d9488;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 0 #042f2e;
         }
 
         .blocked-screen {
@@ -245,8 +293,9 @@
         }
 
         .auth-tab.active {
-            background: var(--primary);
+            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
             color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #115e59;
         }
 
         .login-card-panel h3 {
@@ -295,26 +344,30 @@
         .btn {
             width: 100%;
             padding: 11px;
-            background: var(--accent);
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
             color: #ffffff;
-            border: none;
+            border: 1px solid #93c5fd;
             border-radius: 10px;
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             margin-top: 4px;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 3px 0 #1e3a8a, 0 5px 10px rgba(37, 99, 235, 0.25);
         }
 
-        .btn:hover {
-            background: var(--accent-hover);
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #1e3a8a;
         }
 
         .btn-secondary {
-            background: var(--primary);
+            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 55%, #115e59 100%);
+            border-color: #99f6e4;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 3px 0 #134e4a, 0 5px 10px rgba(15, 118, 110, 0.25);
         }
 
-        .btn-secondary:hover {
-            background: var(--primary-hover);
+        .btn-secondary:active {
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #134e4a;
         }
 
         .otp-section {
@@ -394,14 +447,15 @@
         }
 
         .code-action-btn {
-            background: var(--primary);
+            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
             color: #ffffff;
-            border: none;
+            border: 1px solid #99f6e4;
             border-radius: 8px;
             padding: 7px 11px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #115e59;
         }
 
         .chat-screen {
@@ -413,67 +467,103 @@
             position: relative;
         }
 
+        /* ১নং জোন: সার্চ বার, উইন্ডো ট্যাব ও ব্যানারে সবুজ-সাদা গ্রেডিয়েন্ট গ্লসি */
         .search-bar {
             display: flex;
             gap: 6px;
             padding: 8px 10px;
-            background: var(--bg-soft);
-            border-bottom: 1px solid var(--border-color);
+            background: var(--zone1-bg);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.35);
             align-items: center;
             flex-shrink: 0;
             z-index: 2;
+            box-shadow: var(--zone1-shine);
         }
 
         .search-bar input {
             flex: 1;
             padding: 7px 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border: 1px solid rgba(15, 118, 110, 0.35);
+            border-radius: 9px;
             font-size: 13px;
-            background: var(--bg-surface);
-            color: var(--text-main);
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            color: #0f172a;
             min-width: 0;
+            box-shadow: inset 0 2px 4px rgba(15, 118, 110, 0.08), 0 1px 0 #ffffff;
         }
 
+        body.dark-theme .search-bar input {
+            background: linear-gradient(180deg, #1e293b 0%, #0f2922 100%);
+            color: #f1f5f9;
+            border-color: rgba(20, 184, 166, 0.4);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ৩নং: খুঁজুন ও রিসেট 3D গ্লসি বাটন */
         .search-btn, .clear-search-btn {
-            border: none;
-            border-radius: 8px;
-            padding: 7px 10px;
+            border-radius: 9px;
+            padding: 7px 11px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .search-btn:active, .clear-search-btn:active {
+            transform: translateY(2px);
         }
 
         .search-btn {
-            background: var(--primary);
+            background: linear-gradient(180deg, #34d399 0%, #059669 52%, #047857 100%);
             color: #ffffff;
+            border: 1px solid #a7f3d0;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #064e3b, 0 4px 8px rgba(5, 150, 105, 0.28);
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-btn:active {
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #064e3b;
         }
 
         .clear-search-btn {
-            background: var(--bg-subtle);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #cbd5e1 100%);
+            color: #0f172a;
+            border: 1px solid #ffffff;
+            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #64748b, 0 4px 8px rgba(15, 23, 42, 0.16);
         }
 
+        .clear-search-btn:active {
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2), 0 1px 0 #64748b;
+        }
+
+        body.dark-theme .clear-search-btn {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 60%, #0f172a 100%);
+            color: #f1f5f9;
+            border-color: #475569;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 3px 0 #020617;
+        }
+
+        /* ১নং জোন: ট্যাব বারে সবুজ-সাদা গ্রেডিয়েন্ট গ্লসি */
         .window-tabs {
             display: flex;
             overflow-x: auto;
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-color);
-            padding: 6px 8px;
-            gap: 6px;
+            background: var(--zone1-bg);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 7px 8px;
+            gap: 7px;
             scrollbar-width: thin;
             flex-shrink: 0;
             z-index: 2;
         }
 
+        /* ৩নং: ট্যাব বাটনগুলোতে 3D গ্লসি কালার ম্যাচিং */
         .win-tab {
-            background: var(--bg-surface);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%);
+            color: #064e3b;
+            border: 1px solid #86efac;
             border-radius: 18px;
-            padding: 6px 12px;
+            padding: 6px 13px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
@@ -481,59 +571,88 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #16a34a, 0 4px 8px rgba(22, 163, 74, 0.16);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .win-tab:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 1px 0 #16a34a;
         }
 
         .win-tab.active {
-            background: var(--primary);
+            background: linear-gradient(180deg, #34d399 0%, #0f766e 55%, #115e59 100%);
             color: #ffffff;
-            border-color: var(--primary);
+            border-color: #a7f3d0;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #042f2e, 0 4px 10px rgba(15, 118, 110, 0.35);
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-theme .win-tab {
+            background: linear-gradient(180deg, #1f293d 0%, #132a24 100%);
+            color: #d1fae5;
+            border-color: #0d9488;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 3px 0 #042f2e;
+        }
+
+        body.dark-theme .win-tab.active {
+            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 60%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #99f6e4;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 3px 0 #020617;
         }
 
         .unread-dot {
-            background: var(--danger);
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
             color: #ffffff;
             font-size: 10px;
             padding: 1px 6px;
             border-radius: 10px;
             font-weight: bold;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.25);
         }
 
+        /* ১নং জোন: অ্যাক্টিভ উইন্ডো ব্যানারে সবুজ-সাদা গ্রেডিয়েন্ট গ্লসি */
         .active-window-banner {
-            background: var(--bg-soft);
-            border-bottom: 1px solid var(--border-color);
+            background: var(--zone1-bg);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.35);
             padding: 7px 12px;
             font-size: 12px;
-            color: var(--text-muted);
+            color: var(--text-main);
+            font-weight: 600;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 6px;
             flex-shrink: 0;
             z-index: 2;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
         }
 
         .dm-mode-tag {
-            background: var(--priv-msg-bg);
-            color: #d97706;
-            border: 1px solid var(--priv-msg-border);
-            padding: 2px 7px;
+            background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 2px 8px;
             border-radius: 10px;
             font-size: 11px;
             font-weight: bold;
             white-space: nowrap;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #d97706;
         }
 
         .pub-mode-tag {
-            background: var(--admin-msg-bg);
-            color: var(--accent);
-            padding: 2px 7px;
+            background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%);
+            color: #065f46;
+            border: 1px solid #34d399;
+            padding: 2px 8px;
             border-radius: 10px;
             font-size: 11px;
             font-weight: bold;
             white-space: nowrap;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #059669;
         }
 
-        /* স্থির ব্যাকগ্রাউন্ড লেয়ারসহ স্ক্রলযোগ্য মেসেজ বক্স */
         .messages-wrapper {
             flex: 1;
             min-height: 0;
@@ -663,51 +782,79 @@
         .input-area {
             display: flex;
             padding: 10px;
-            background: var(--bg-surface);
-            border-top: 1px solid var(--border-color);
-            gap: 6px;
+            background: var(--zone1-bg);
+            border-top: 1px solid rgba(16, 185, 129, 0.35);
+            gap: 7px;
             align-items: center;
             flex-shrink: 0;
             z-index: 2;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
         }
 
         .input-area input {
             flex: 1;
-            padding: 10px 10px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-soft);
-            color: var(--text-main);
-            border-radius: 9px;
+            padding: 10px 11px;
+            border: 1px solid rgba(15, 118, 110, 0.35);
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            color: #0f172a;
+            border-radius: 10px;
             font-size: 14px;
             min-width: 0;
+            box-shadow: inset 0 2px 4px rgba(15, 118, 110, 0.08), 0 1px 0 #ffffff;
         }
 
+        body.dark-theme .input-area input {
+            background: linear-gradient(180deg, #1e293b 0%, #0f2922 100%);
+            color: #f1f5f9;
+            border-color: rgba(20, 184, 166, 0.4);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ৩নং: ভয়েস ও পাঠান 3D গ্লসি বাটন */
         .mic-btn {
-            padding: 10px 11px;
-            background: var(--primary);
+            padding: 10px 12px;
+            background: linear-gradient(180deg, #34d399 0%, #0f766e 55%, #115e59 100%);
             color: #ffffff;
-            border: none;
-            border-radius: 9px;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
             font-size: 13px;
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #042f2e, 0 4px 8px rgba(15, 118, 110, 0.3);
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .mic-btn:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #042f2e;
         }
 
         .mic-btn.recording {
-            background: var(--danger);
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+            border-color: #fecaca;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 3px 0 #7f1d1d, 0 4px 8px rgba(220, 38, 38, 0.35);
         }
 
         .send-btn {
-            padding: 10px 13px;
-            background: var(--accent);
+            padding: 10px 14px;
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
             color: #ffffff;
-            border: none;
-            border-radius: 9px;
+            border: 1px solid #93c5fd;
+            border-radius: 10px;
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
             white-space: nowrap;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #1e3a8a, 0 4px 8px rgba(37, 99, 235, 0.3);
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .send-btn:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #1e3a8a;
         }
     </style>
 </head>
