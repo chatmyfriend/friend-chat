@@ -9,19 +9,24 @@
             box-sizing: border-box;
         }
         :root {
-            --bg-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1080&q=80');
-            --glass-bg: rgba(255, 255, 255, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.75);
-            --bubble-in: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(235, 244, 255, 0.88) 100%);
-            --bubble-out: linear-gradient(180deg, rgba(220, 252, 231, 0.95) 0%, rgba(187, 247, 208, 0.9) 100%);
-            --text-main: #0f172a;
+            --page-bg: linear-gradient(155deg, #3b0710 0%, #7d192b 42%, #d87385 78%, #f8e3e7 100%);
+            --header-bg: linear-gradient(180deg, #9e1f36 0%, #5c0c1a 65%, #36040d 100%);
+            --panel-bg: linear-gradient(180deg, rgba(255, 249, 250, 0.94) 0%, rgba(247, 228, 232, 0.92) 100%);
+            --banner-bg: linear-gradient(180deg, #fde2e7 0%, #f5bac6 100%);
+            --bubble-in: linear-gradient(180deg, #ffffff 0%, #fff4f6 100%);
+            --bubble-out: linear-gradient(180deg, #ffe3e9 0%, #f8bcc8 100%);
+            --text-main: #2b070e;
+            --text-muted: #6e0f20;
         }
         body.dark-mode {
-            --glass-bg: rgba(15, 23, 42, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.25);
-            --bubble-in: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.88) 100%);
-            --bubble-out: linear-gradient(180deg, rgba(20, 83, 45, 0.92) 0%, rgba(6, 78, 59, 0.88) 100%);
-            --text-main: #f8fafc;
+            --page-bg: linear-gradient(155deg, #1a0207 0%, #3b0710 48%, #6e1526 100%);
+            --header-bg: linear-gradient(180deg, #5c0c1a 0%, #2b030a 100%);
+            --panel-bg: linear-gradient(180deg, rgba(59, 7, 16, 0.95) 0%, rgba(36, 4, 10, 0.95) 100%);
+            --banner-bg: linear-gradient(180deg, #5c0c1a 0%, #3b0710 100%);
+            --bubble-in: linear-gradient(180deg, #4a0b16 0%, #32050d 100%);
+            --bubble-out: linear-gradient(180deg, #7d192b 0%, #520a18 100%);
+            --text-main: #fff5f7;
+            --text-muted: #f8c2cd;
         }
         body {
             margin: 0;
@@ -30,67 +35,48 @@
             height: 100dvh;
             display: flex;
             flex-direction: column;
-            background-color: #1e3a1e;
-            background-image: linear-gradient(rgba(10, 25, 12, 0.22), rgba(10, 25, 12, 0.28)), var(--bg-image);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            background: var(--page-bg);
             color: var(--text-main);
             overflow: hidden;
         }
         .glossy-3d-btn {
-            position: relative;
-            border: 1px solid rgba(255, 255, 255, 0.65);
-            border-radius: 13px;
+            border: 1px solid rgba(255, 220, 226, 0.65);
+            border-radius: 12px;
             color: #ffffff;
             font-weight: 700;
             cursor: pointer;
             box-shadow:
-                0 3px 0 rgba(0, 0, 0, 0.35),
-                0 6px 12px rgba(0, 0, 0, 0.24),
-                inset 0 2px 3px rgba(255, 255, 255, 0.75);
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-            overflow: hidden;
-        }
-        .glossy-3d-btn::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 48%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.05) 100%);
-            pointer-events: none;
+                0 3px 0 #38040d,
+                0 5px 11px rgba(74, 10, 22, 0.28),
+                inset 0 1.5px 2px rgba(255, 220, 226, 0.65);
+            transition: transform 0.08s ease;
         }
         .glossy-3d-btn:active {
             transform: translateY(2px);
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+            box-shadow: 0 1px 0 #38040d;
         }
         .top-bar {
-            position: relative;
             flex-shrink: 0;
-            background: linear-gradient(180deg, rgba(37, 99, 145, 0.92) 0%, rgba(16, 48, 78, 0.92) 100%);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: var(--header-bg);
             color: #ffffff;
             padding: 11px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+            border-bottom: 1px solid rgba(255, 210, 218, 0.35);
             box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.3),
-                inset 0 2px 3px rgba(255, 255, 255, 0.45);
+                0 5px 12px rgba(42, 4, 11, 0.35),
+                inset 0 2px 2px rgba(255, 210, 218, 0.4);
             z-index: 5;
         }
         .user-title {
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
         }
         .top-actions {
             display: flex;
@@ -99,43 +85,40 @@
             flex-shrink: 0;
         }
         .icon-pill-btn {
-            width: 34px;
-            height: 34px;
+            width: 33px;
+            height: 33px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.65);
-            background: linear-gradient(180deg, rgba(64, 115, 165, 0.95) 0%, rgba(20, 46, 74, 0.95) 100%);
-            color: #fde047;
+            border: 1px solid rgba(255, 220, 226, 0.65);
+            background: linear-gradient(180deg, #b82942 0%, #5c0c1a 100%);
+            color: #ffe0e6;
             font-size: 14px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             box-shadow:
-                0 3px 0 #091522,
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+                0 3px 0 #33030c,
+                inset 0 1px 2px rgba(255, 220, 226, 0.6);
         }
         .icon-pill-btn:active {
             transform: translateY(2px);
-            box-shadow: 0 1px 0 #091522;
+            box-shadow: 0 1px 0 #33030c;
         }
         .logout-btn {
             padding: 7px 12px;
             font-size: 12px;
-            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            background: linear-gradient(180deg, #a82038 0%, #5c0c1a 100%);
         }
         .sub-controls {
             flex-shrink: 0;
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: var(--panel-bg);
             padding: 8px 10px;
-            border-bottom: 1px solid var(--glass-border);
-            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(92, 12, 26, 0.16);
         }
         .search-row {
             display: flex;
             gap: 6px;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             align-items: center;
         }
         .search-row input {
@@ -143,74 +126,72 @@
             min-width: 0;
             padding: 8px 11px;
             border-radius: 11px;
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            border: 1px solid #d49ba7;
             font-size: 13px;
-            background: rgba(255, 255, 255, 0.92);
-            color: #0f172a;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+            background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%);
+            color: #36040d;
+            box-shadow: inset 0 2px 4px rgba(92, 12, 26, 0.08);
         }
         .btn-search {
             padding: 8px 11px;
             font-size: 12px;
-            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+            background: linear-gradient(180deg, #b82942 0%, #680d1e 100%);
         }
         .btn-group {
             padding: 8px 10px;
             font-size: 12px;
-            background: linear-gradient(180deg, #a855f7 0%, #6d28d9 100%);
+            background: linear-gradient(180deg, #881337 0%, #4c0519 100%);
             white-space: nowrap;
         }
         .btn-reset {
             padding: 8px 10px;
             font-size: 12px;
-            background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+            background: linear-gradient(180deg, #9e4756 0%, #5c1c28 100%);
         }
         .room-pills {
             display: flex;
             gap: 7px;
             overflow-x: auto;
-            padding-bottom: 3px;
+            padding-bottom: 2px;
         }
         .room-pill {
             flex-shrink: 0;
             padding: 6px 12px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.9) 100%);
-            color: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(180deg, #fff6f8 0%, #f3d4da 100%);
+            color: #5c0c1a;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             box-shadow:
-                0 2px 0 #94a3b8,
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+                0 2px 0 #9c5664,
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
         }
         .room-pill.active {
-            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+            background: linear-gradient(180deg, #a82038 0%, #5c0c1a 100%);
             color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.65);
+            border-color: rgba(255, 220, 226, 0.6);
             box-shadow:
-                0 2px 0 #064e3b,
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+                0 2px 0 #33030c,
+                inset 0 1.5px 2px rgba(255, 210, 218, 0.65);
         }
         .window-banner {
             flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.84);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            color: #0f172a;
+            background: var(--banner-bg);
+            color: var(--text-main);
             padding: 6px 12px;
             font-size: 12px;
             font-weight: 700;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+            border-bottom: 1px solid rgba(157, 43, 64, 0.22);
         }
         .all-btn {
             padding: 4px 11px;
             font-size: 11px;
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            background: linear-gradient(180deg, #b82942 0%, #6e0f20 100%);
         }
         #chatMessages {
             flex: 1;
@@ -225,71 +206,58 @@
         .date-separator {
             align-self: center;
             flex-shrink: 0;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.88) 100%);
-            backdrop-filter: blur(8px);
-            color: #1e293b;
+            background: linear-gradient(180deg, #fff7f9 0%, #f8dce2 100%);
+            color: #5c0c1a;
+            border: 1px solid #e3aab6;
             font-size: 12px;
             font-weight: 700;
-            padding: 4px 14px;
+            padding: 4px 13px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            margin: 6px 0 2px;
+            margin: 5px 0 2px;
             box-shadow:
-                0 3px 8px rgba(0, 0, 0, 0.2),
-                inset 0 1px 2px rgba(255, 255, 255, 0.95);
-            letter-spacing: 0.2px;
+                0 2px 6px rgba(74, 10, 22, 0.16),
+                inset 0 1px 1px rgba(255, 255, 255, 0.9);
         }
         .msg-bubble {
             position: relative;
             flex-shrink: 0;
             max-width: 78%;
             padding: 8px 12px 21px 12px;
-            border-radius: 15px;
+            border-radius: 14px;
             background: var(--bubble-in);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             color: var(--text-main);
             box-shadow:
-                0 4px 10px rgba(0, 0, 0, 0.2),
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+                0 3px 8px rgba(74, 10, 22, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.95);
             cursor: pointer;
             word-wrap: break-word;
-            overflow: hidden;
-        }
-        .msg-bubble::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 45%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
-            pointer-events: none;
         }
         .msg-bubble.incoming {
             align-self: flex-start;
             border-top-left-radius: 4px;
+            border-left: 3px solid #9e1f36;
         }
         .msg-bubble.outgoing {
             align-self: flex-end;
             background: var(--bubble-out);
             border-top-right-radius: 4px;
+            border-right: 3px solid #680d1e;
         }
         .msg-sender {
             font-size: 12px;
             font-weight: 700;
-            color: #1d4ed8;
+            color: #6e0f20;
             margin-bottom: 2px;
         }
         .msg-bubble.outgoing .msg-sender {
-            color: #15803d;
+            color: #4a0814;
         }
         body.dark-mode .msg-sender {
-            color: #93c5fd;
+            color: #fbc6d0;
         }
         body.dark-mode .msg-bubble.outgoing .msg-sender {
-            color: #86efac;
+            color: #ffe4e8;
         }
         .msg-text {
             font-size: 14px;
@@ -303,14 +271,11 @@
             font-size: 11px;
             font-weight: 700;
             line-height: 1;
-            color: #2563eb;
+            color: #881337;
             pointer-events: none;
         }
-        .msg-bubble.outgoing .msg-time-corner {
-            color: #166534;
-        }
         body.dark-mode .msg-time-corner {
-            color: #bfdbfe;
+            color: #fda4af;
         }
         .msg-bubble audio {
             max-width: 210px;
@@ -319,44 +284,40 @@
         }
         .bottom-composer {
             flex-shrink: 0;
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: var(--panel-bg);
             padding: 8px 10px;
             display: flex;
             gap: 7px;
             align-items: center;
-            border-top: 1px solid var(--glass-border);
-            box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+            border-top: 1px solid rgba(92, 12, 26, 0.16);
         }
         .bottom-composer input {
             flex: 1;
             min-width: 0;
             padding: 10px 12px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            border: 1px solid #d49ba7;
             font-size: 14px;
-            background: rgba(255, 255, 255, 0.94);
-            color: #0f172a;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+            background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%);
+            color: #36040d;
+            box-shadow: inset 0 2px 4px rgba(92, 12, 26, 0.08);
         }
         .voice-btn {
             padding: 10px 12px;
             font-size: 12.5px;
-            background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+            background: linear-gradient(180deg, #9e1f36 0%, #5c0c1a 100%);
             white-space: nowrap;
         }
         .send-btn {
             padding: 10px 16px;
             font-size: 13px;
-            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            background: linear-gradient(180deg, #b82942 0%, #680d1e 100%);
             white-space: nowrap;
         }
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.65);
-            backdrop-filter: blur(4px);
+            background: rgba(36, 4, 10, 0.65);
             display: none;
             align-items: center;
             justify-content: center;
@@ -369,24 +330,27 @@
         .modal-card {
             width: 100%;
             max-width: 380px;
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-            color: #0f172a;
-            border-radius: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.9);
+            background: linear-gradient(180deg, #fff9fa 0%, #f7e4e8 100%);
+            color: #36040d;
+            border-radius: 16px;
+            border: 1px solid #e3aab6;
             padding: 18px;
-            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 12px 28px rgba(42, 4, 11, 0.35);
         }
         .modal-card h3 {
             margin: 0 0 12px;
             font-size: 17px;
+            color: #5c0c1a;
         }
         .modal-card input {
             width: 100%;
             padding: 10px 12px;
             margin-bottom: 10px;
-            border-radius: 11px;
-            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            border: 1px solid #d49ba7;
             font-size: 14px;
+            background: #ffffff;
+            color: #36040d;
         }
         .modal-actions {
             display: flex;
@@ -400,7 +364,6 @@
 <div class="top-bar">
     <div class="user-title" id="currentUserTitle">Guest (ID-0000)</div>
     <div class="top-actions">
-        <button class="icon-pill-btn" onclick="openBgModal()" title="ব্যাকগ্রাউন্ড ছবি বদলান">🖼️</button>
         <button class="icon-pill-btn" id="themeBtn" onclick="toggleTheme()" title="থিম বদলান">🌙</button>
         <button class="icon-pill-btn" onclick="alert('ব্যাকগ্রাউন্ড নোটিফিকেশন সক্রিয় রয়েছে।')" title="নোটিফিকেশন">🔔</button>
         <button class="glossy-3d-btn logout-btn" onclick="openLoginModal()">লগআউট</button>
@@ -432,7 +395,6 @@
     <button class="glossy-3d-btn send-btn" onclick="sendMessage()">পাঠান</button>
 </div>
 
-<!-- Login / Profile Modal -->
 <div class="modal-backdrop" id="loginModal">
     <div class="modal-card">
         <h3>ইউজার প্রোফাইল / লগইন</h3>
@@ -445,7 +407,6 @@
     </div>
 </div>
 
-<!-- Private Group Modal -->
 <div class="modal-backdrop" id="groupModal">
     <div class="modal-card">
         <h3>নতুন প্রাইভেট গ্রুপ</h3>
@@ -453,18 +414,6 @@
         <div class="modal-actions">
             <button class="glossy-3d-btn btn-reset" onclick="closeGroupModal()">বাতিল</button>
             <button class="glossy-3d-btn btn-group" onclick="createPrivateGroup()">তৈরি করুন</button>
-        </div>
-    </div>
-</div>
-
-<!-- Background Image Modal -->
-<div class="modal-backdrop" id="bgModal">
-    <div class="modal-card">
-        <h3>ব্যাকগ্রাউন্ড ছবি পরিবর্তন</h3>
-        <input type="text" id="bgUrlInput" placeholder="ছবির লিংক (URL) দিন বা ডিফল্ট রাখুন...">
-        <div class="modal-actions">
-            <button class="glossy-3d-btn btn-reset" onclick="resetBgImage()">ডিফল্ট ছবি</button>
-            <button class="glossy-3d-btn send-btn" onclick="saveBgImage()">সেট করুন</button>
         </div>
     </div>
 </div>
@@ -483,8 +432,6 @@
         appId: "1:975159962270:web:a21db3a93f5df137ece98f",
         measurementId: "G-W60EGSZLRX"
     };
-
-    const DEFAULT_BG_URL = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1080&q=80";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -505,31 +452,6 @@
     let blockedSet = new Set();
     let mediaRecorder = null;
     let audioChunks = [];
-
-    function applySavedBg() {
-        const savedUrl = localStorage.getItem("fc_bg_url") || DEFAULT_BG_URL;
-        document.documentElement.style.setProperty("--bg-image", `url('${savedUrl}')`);
-    }
-
-    window.openBgModal = function() {
-        document.getElementById("bgUrlInput").value = localStorage.getItem("fc_bg_url") || "";
-        document.getElementById("bgModal").classList.add("show");
-    };
-
-    window.saveBgImage = function() {
-        const val = document.getElementById("bgUrlInput").value.trim();
-        if (val) {
-            localStorage.setItem("fc_bg_url", val);
-            applySavedBg();
-        }
-        document.getElementById("bgModal").classList.remove("show");
-    };
-
-    window.resetBgImage = function() {
-        localStorage.removeItem("fc_bg_url");
-        applySavedBg();
-        document.getElementById("bgModal").classList.remove("show");
-    };
 
     function buildUserId(phone) {
         const clean = String(phone || "").replace(/[\s-]/g, "");
@@ -800,7 +722,7 @@
 
             const timeOnly = getEnglishTimeOnly(m.time);
             const bodyContent = (m.type === "audio" && m.audioData)
-                ? `<audio controls src="${escapeHtml(m.audioData)}"></audio>`
+                ? `<audio controls preload="none" src="${escapeHtml(m.audioData)}"></audio>`
                 : `<div class="msg-text">${escapeHtml(m.text || "")}</div>`;
 
             bubble.innerHTML = `
@@ -859,7 +781,6 @@
         }
     });
 
-    applySavedBg();
     syncUserHeader();
     renderRoomPills();
 </script>
