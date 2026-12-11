@@ -5,65 +5,114 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>অ্যাডমিন কন্ট্রোল প্যানেল</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #eef2f7;
+            background: linear-gradient(145deg, #dce8ff 0%, #eef4ff 45%, #cfe0ff 100%);
             margin: 0;
-            padding: 15px;
+            padding: 12px;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
+            align-items: flex-start;
         }
         .app-container {
-            background: #ffffff;
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.94) 100%);
             width: 100%;
             max-width: 480px;
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 14px 30px rgba(13, 71, 161, 0.16),
+                inset 0 2px 3px rgba(255, 255, 255, 0.95);
             overflow: hidden;
         }
+        .app-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -20%;
+            width: 140%;
+            height: 90px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
         .header {
-            background: #0d47a1;
+            position: relative;
+            background: linear-gradient(180deg, #2979ff 0%, #0d47a1 65%, #072c6b 100%);
             color: #ffffff;
-            padding: 14px 16px;
+            padding: 15px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow:
+                0 6px 14px rgba(7, 44, 107, 0.28),
+                inset 0 2px 2px rgba(255, 255, 255, 0.45);
         }
         .header h2 {
             margin: 0;
-            font-size: 17px;
+            font-size: 18px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         .badge {
-            background: #ffca28;
-            color: #111;
+            background: linear-gradient(180deg, #ffe066 0%, #ffb300 100%);
+            color: #1a1a1a;
             font-size: 11px;
-            font-weight: bold;
-            padding: 3px 8px;
-            border-radius: 12px;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 999px;
+            box-shadow:
+                0 3px 0 #b27b00,
+                0 5px 10px rgba(0, 0, 0, 0.22),
+                inset 0 1px 2px rgba(255, 255, 255, 0.85);
+            letter-spacing: 0.4px;
         }
         .tabs {
             display: flex;
-            background: #e3eaf5;
+            gap: 8px;
+            padding: 10px 12px;
+            background: linear-gradient(180deg, #dbe7fc 0%, #c8daf9 100%);
+            border-bottom: 1px solid rgba(13, 71, 161, 0.12);
         }
         .tab-btn {
             flex: 1;
-            padding: 11px 6px;
-            border: none;
-            background: transparent;
-            font-size: 13px;
-            font-weight: bold;
-            color: #333;
+            padding: 10px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(180deg, #ffffff 0%, #e4efff 100%);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1e3a8a;
             cursor: pointer;
-            border-bottom: 3px solid transparent;
+            border-radius: 12px;
+            box-shadow:
+                0 3px 0 #9bb6e5,
+                0 5px 10px rgba(13, 71, 161, 0.12),
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .tab-btn:active {
+            transform: translateY(2px);
+            box-shadow:
+                0 1px 0 #9bb6e5,
+                0 2px 5px rgba(13, 71, 161, 0.12);
         }
         .tab-btn.active {
-            background: #ffffff;
-            color: #0d47a1;
-            border-bottom: 3px solid #0d47a1;
+            background: linear-gradient(180deg, #3b82f6 0%, #1557c0 100%);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow:
+                0 3px 0 #092d6b,
+                0 6px 12px rgba(13, 71, 161, 0.28),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
         }
         .tab-content {
             display: none;
-            padding: 15px;
+            padding: 14px;
         }
         .tab-content.active {
             display: block;
@@ -72,56 +121,110 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             gap: 8px;
         }
         .chat-controls input {
             flex: 1;
-            padding: 8px 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            padding: 9px 12px;
+            border: 1px solid #b8ccf0;
+            border-radius: 11px;
             font-size: 13px;
+            background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+            box-shadow: inset 0 2px 4px rgba(13, 71, 161, 0.06);
+        }
+        .target-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+            border: 1px solid #fdba74;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
+            font-size: 12.5px;
+            color: #7c2d12;
+        }
+        .target-bar.public-mode {
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: #93c5fd;
+            color: #1e3a8a;
+        }
+        .reset-target-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+            box-shadow: 0 2px 0 #9a3412, inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+        }
+        .reset-target-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #9a3412;
         }
         .clear-all-btn {
-            background: #d32f2f;
+            background: linear-gradient(180deg, #ff5252 0%, #d32f2f 100%);
             color: #fff;
-            border: none;
-            padding: 8px 10px;
-            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 9px 12px;
+            border-radius: 11px;
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
+            box-shadow:
+                0 3px 0 #8e1717,
+                0 5px 10px rgba(211, 47, 47, 0.25),
+                inset 0 1px 2px rgba(255, 255, 255, 0.65);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .clear-all-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #8e1717;
         }
         .messages {
-            height: 330px;
+            height: 290px;
             overflow-y: auto;
-            background: #f5f7fb;
+            background: linear-gradient(180deg, #f3f7ff 0%, #e9f0fc 100%);
             padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
+            border-radius: 14px;
+            border: 1px solid #c9daf7;
+            box-shadow: inset 0 2px 6px rgba(13, 71, 161, 0.08);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
             margin-bottom: 10px;
         }
         .msg {
-            background: #ffffff;
-            padding: 9px 12px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 3px 8px rgba(15, 23, 42, 0.08),
+                inset 0 1px 1px rgba(255, 255, 255, 0.95);
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             gap: 8px;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .msg:active {
+            transform: scale(0.99);
         }
         .msg.admin-msg {
-            background: #e8f0fe;
-            border-left: 3px solid #0d47a1;
+            background: linear-gradient(180deg, #eef5ff 0%, #dbeafe 100%);
+            border-left: 4px solid #1565c0;
         }
         .msg.private-msg {
-            background: #fff7ed;
-            border-left: 3px solid #ea580c;
+            background: linear-gradient(180deg, #fffaf3 0%, #ffedd5 100%);
+            border-left: 4px solid #ea580c;
         }
         .msg-body {
             flex: 1;
@@ -129,32 +232,35 @@
         }
         .msg .sender {
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 700;
             color: #0d47a1;
-            margin-bottom: 2px;
+            margin-bottom: 3px;
         }
         .dm-badge {
             display: inline-block;
-            background: #fed7aa;
+            background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%);
             color: #9a3412;
             border: 1px solid #fb923c;
             font-size: 10px;
-            padding: 1px 6px;
+            font-weight: 700;
+            padding: 1px 7px;
             border-radius: 8px;
             margin-left: 5px;
         }
         .pub-badge {
             display: inline-block;
-            background: #dbeafe;
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
             color: #1e40af;
+            border: 1px solid #93c5fd;
             font-size: 10px;
-            padding: 1px 6px;
+            font-weight: 700;
+            padding: 1px 7px;
             border-radius: 8px;
             margin-left: 5px;
         }
         .msg .text {
             font-size: 14px;
-            color: #222;
+            color: #1e293b;
         }
         .msg audio {
             width: 210px;
@@ -163,13 +269,19 @@
             margin-top: 4px;
         }
         .del-msg-btn {
-            background: transparent;
-            border: none;
-            color: #d32f2f;
-            font-size: 16px;
+            background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            color: #b91c1c;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            padding: 0 4px;
+            padding: 2px 8px;
+            box-shadow: 0 2px 0 #dc2626;
+        }
+        .del-msg-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #dc2626;
         }
         .input-area {
             display: flex;
@@ -177,102 +289,179 @@
         }
         .input-area input {
             flex: 1;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
+            padding: 11px 13px;
+            border: 1px solid #b4c9ef;
+            border-radius: 12px;
             font-size: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            box-shadow: inset 0 2px 4px rgba(13, 71, 161, 0.06);
         }
         .send-btn {
-            padding: 10px 16px;
-            background: #0d47a1;
+            padding: 11px 18px;
+            background: linear-gradient(180deg, #3b82f6 0%, #0d47a1 100%);
             color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 12px;
+            font-weight: 700;
             cursor: pointer;
+            box-shadow:
+                0 3px 0 #072c6b,
+                0 6px 12px rgba(13, 71, 161, 0.28),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .send-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #072c6b;
         }
         .input-group {
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
         .input-group label {
             display: block;
             margin-bottom: 4px;
             font-size: 13px;
-            font-weight: bold;
-            color: #333;
+            font-weight: 700;
+            color: #1e293b;
         }
         .input-group input {
             width: 100%;
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #b8ccf0;
+            border-radius: 11px;
             font-size: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            box-shadow: inset 0 2px 4px rgba(13, 71, 161, 0.06);
         }
         .save-btn {
             width: 100%;
             padding: 11px;
-            background: #1a73e8;
+            background: linear-gradient(180deg, #4285f4 0%, #1557c0 100%);
             color: #fff;
-            border: none;
-            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 12px;
             font-size: 15px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
+            box-shadow:
+                0 4px 0 #092d6b,
+                0 7px 14px rgba(21, 87, 192, 0.28),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .save-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #092d6b;
         }
         .friend-list, .request-list {
-            margin-top: 12px;
+            margin-top: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 2px;
         }
         .card-item {
-            background: #f8f9fa;
-            border-left: 4px solid #0d47a1;
+            background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+            border-left: 4px solid #1565c0;
+            border-top: 1px solid rgba(255, 255, 255, 0.95);
+            border-right: 1px solid #dce7fa;
+            border-bottom: 1px solid #dce7fa;
             padding: 10px 12px;
-            margin-bottom: 10px;
-            border-radius: 6px;
+            margin-bottom: 9px;
+            border-radius: 13px;
+            box-shadow:
+                0 4px 10px rgba(13, 71, 161, 0.08),
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
         }
+        .friend-card {
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .friend-card:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 6px 14px rgba(13, 71, 161, 0.14),
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
+        }
+        .friend-card:active {
+            transform: translateY(1px);
+        }
+        .friend-card.selected-friend {
+            background: linear-gradient(180deg, #fffaf2 0%, #ffedd5 100%);
+            border-left-color: #ea580c;
+            border-color: #fdba74;
+        }
+        .chat-tag-pill {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #0d47a1;
+            background: linear-gradient(180deg, #e0ecff 0%, #c7dcff 100%);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+        }
         .otp-badge {
             display: inline-block;
-            background: #e6f4ea;
-            color: #137333;
-            border: 1px solid #81c995;
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
             padding: 3px 8px;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 14px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 13px;
             letter-spacing: 1px;
             margin-top: 4px;
         }
         .info-text p {
             margin: 2px 0;
             font-size: 13px;
-            color: #333;
+            color: #1e293b;
         }
         .action-btns {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
         .delete-btn {
-            background: #dc3545;
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
             color: #fff;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 6px 11px;
+            border-radius: 9px;
             font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
+            box-shadow:
+                0 3px 0 #7f1d1d,
+                inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            transition: transform 0.12s ease;
+        }
+        .delete-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #7f1d1d;
         }
         .block-btn {
-            background: #212529;
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
             color: #fff;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 6px 11px;
+            border-radius: 9px;
             font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
+            box-shadow:
+                0 3px 0 #0f172a,
+                inset 0 1px 1px rgba(255, 255, 255, 0.55);
+            transition: transform 0.12s ease;
+        }
+        .block-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0f172a;
         }
     </style>
 </head>
@@ -281,13 +470,13 @@
 <div class="app-container">
     <div class="header">
         <h2>অ্যাডমিন প্যানেল</h2>
-        <span class="badge">ADMIN CONTROL</span>
+        <span class="badge">3D GLOSSY</span>
     </div>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('chatTab', this)">লাইভ চ্যাট</button>
-        <button class="tab-btn" onclick="switchTab('otpTab', this)">কোড ও ব্লক</button>
-        <button class="tab-btn" onclick="switchTab('friendsTab', this)">বন্ধুদের তালিকা</button>
+        <button id="chatTabBtn" class="tab-btn active" onclick="switchTab('chatTab', this)">লাইভ চ্যাট</button>
+        <button id="otpTabBtn" class="tab-btn" onclick="switchTab('otpTab', this)">কোড ও ব্লক</button>
+        <button id="friendsTabBtn" class="tab-btn" onclick="switchTab('friendsTab', this)">বন্ধুদের তালিকা</button>
     </div>
 
     <div id="chatTab" class="tab-content active">
@@ -296,8 +485,13 @@
             <button class="clear-all-btn" onclick="clearAllChats()">সব চ্যাট মুছুন</button>
         </div>
 
+        <div id="chatTargetBar" class="target-bar public-mode">
+            <span id="chatTargetText">চ্যাট মোড: <strong>সবাই (Public)</strong> — ফ্রেন্ডে ট্যাপ করলে সরাসরি চ্যাট হবে</span>
+            <button id="resetTargetBtn" class="reset-target-btn" style="display:none;" onclick="resetChatTarget()">সবাইকে পাঠান</button>
+        </div>
+
         <div class="messages" id="messages">
-            <p style="text-align:center; color:#777; font-size:13px;">মেসেজ লোড হচ্ছে...</p>
+            <p style="text-align:center; color:#64748b; font-size:13px;">মেসেজ লোড হচ্ছে...</p>
         </div>
 
         <div class="input-area">
@@ -307,11 +501,11 @@
     </div>
 
     <div id="otpTab" class="tab-content">
-        <h4 style="margin-top:0; margin-bottom:10px;">লগইন ভেরিফিকেশন কোডসমূহ:</h4>
+        <h4 style="margin-top:0; margin-bottom:8px;">লগইন ভেরিফিকেশন কোডসমূহ:</h4>
         <div id="requestList" class="request-list">লোড হচ্ছে...</div>
 
-        <h4 style="margin-top:18px; margin-bottom:10px;">ব্লক করা নম্বরসমূহ:</h4>
-        <div id="blockedList">লোড হচ্ছে...</div>
+        <h4 style="margin-top:14px; margin-bottom:8px;">ব্লক করা নম্বরসমূহ:</h4>
+        <div id="blockedList" class="request-list">লোড হচ্ছে...</div>
     </div>
 
     <div id="friendsTab" class="tab-content">
@@ -330,7 +524,7 @@
         <button class="save-btn" onclick="saveFriendData()">তথ্য সেভ করুন</button>
 
         <div class="friend-list">
-            <h4 style="margin-bottom:10px;">সংরক্ষিত তালিকা:</h4>
+            <h4 style="margin-top:12px; margin-bottom:8px;">সংরক্ষিত তালিকা (ট্যাপ করে সরাসরি চ্যাট করুন):</h4>
             <div id="friendList">লোড হচ্ছে...</div>
         </div>
     </div>
@@ -358,17 +552,73 @@
     const requestsRef = ref(db, 'loginRequests');
     const blockedRef = ref(db, 'blockedUsers');
 
+    let selectedTarget = null;
+    let latestFriends = [];
+
     function buildUserIdFromPhone(phone) {
         if (!phone) return "";
         const clean = String(phone).replace(/[\s-]/g, "");
         return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
     }
 
+    function escapeAttr(val) {
+        return String(val || "")
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    function renderTargetBanner() {
+        const bar = document.getElementById('chatTargetBar');
+        const textEl = document.getElementById('chatTargetText');
+        const resetBtn = document.getElementById('resetTargetBtn');
+        const inputEl = document.getElementById('msgInput');
+
+        if (selectedTarget) {
+            bar.classList.remove('public-mode');
+            textEl.innerHTML = `সরাসরি চ্যাট: <strong>${escapeAttr(selectedTarget.label)}</strong>`;
+            resetBtn.style.display = 'inline-block';
+            inputEl.placeholder = `${selectedTarget.name}-কে সরাসরি মেসেজ লিখুন...`;
+        } else {
+            bar.classList.add('public-mode');
+            textEl.innerHTML = `চ্যাট মোড: <strong>সবাই (Public)</strong> — ফ্রেন্ডে ট্যাপ করলে সরাসরি চ্যাট হবে`;
+            resetBtn.style.display = 'none';
+            inputEl.placeholder = `মেসেজ লিখুন...`;
+        }
+    }
+
+    window.startDirectChat = function(name, phone, userId) {
+        const uid = userId || buildUserIdFromPhone(phone);
+        const cleanPhone = String(phone || "").trim();
+        const label = uid ? `${name} (${uid})` : (cleanPhone ? `${name} (${cleanPhone})` : name);
+
+        selectedTarget = {
+            name: name || 'Friend',
+            phone: cleanPhone,
+            userId: uid,
+            toKey: cleanPhone || uid || name,
+            label: label
+        };
+
+        renderTargetBanner();
+        renderFriendsList();
+        switchTab('chatTab', document.getElementById('chatTabBtn'));
+        document.getElementById('msgInput').focus();
+    };
+
+    window.resetChatTarget = function() {
+        selectedTarget = null;
+        renderTargetBanner();
+        renderFriendsList();
+    };
+
     window.switchTab = function(tabId, btn) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
         document.getElementById(tabId).classList.add('active');
-        btn.classList.add('active');
+        if (btn) btn.classList.add('active');
     };
 
     onValue(requestsRef, (snapshot) => {
@@ -376,7 +626,7 @@
         reqDiv.innerHTML = "";
 
         if (!snapshot.exists()) {
-            reqDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কোনো কোড রিকোয়েস্ট আসেনি।</p>";
+            reqDiv.innerHTML = "<p style='font-size:13px; color:#64748b;'>কোনো কোড রিকোয়েস্ট আসেনি।</p>";
             return;
         }
 
@@ -390,13 +640,13 @@
             item.className = 'card-item';
             item.innerHTML = `
                 <div class="info-text">
-                    <p><strong>নাম:</strong> ${req.name || 'অজানা'} (${uid})</p>
-                    <p><strong>মোবাইল:</strong> ${req.phone || phoneKey}</p>
-                    <div class="otp-badge">কোড: ${req.code}</div>
+                    <p><strong>নাম:</strong> ${escapeAttr(req.name || 'অজানা')} (${escapeAttr(uid)})</p>
+                    <p><strong>মোবাইল:</strong> ${escapeAttr(req.phone || phoneKey)}</p>
+                    <div class="otp-badge">কোড: ${escapeAttr(req.code)}</div>
                 </div>
                 <div class="action-btns">
-                    <button class="block-btn" onclick="blockUser('${phoneKey}', '${safeName}', '${uid}')">ব্লক</button>
-                    <button class="delete-btn" onclick="deleteRequest('${phoneKey}')">মুছুন</button>
+                    <button class="block-btn" onclick="blockUser('${escapeAttr(phoneKey)}', '${safeName}', '${escapeAttr(uid)}')">ব্লক</button>
+                    <button class="delete-btn" onclick="deleteRequest('${escapeAttr(phoneKey)}')">মুছুন</button>
                 </div>
             `;
             reqDiv.appendChild(item);
@@ -428,7 +678,7 @@
         bDiv.innerHTML = "";
 
         if (!snapshot.exists()) {
-            bDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কেউ ব্লক করা নেই।</p>";
+            bDiv.innerHTML = "<p style='font-size:13px; color:#64748b;'>কেউ ব্লক করা নেই।</p>";
             return;
         }
 
@@ -441,10 +691,10 @@
             card.className = 'card-item';
             card.innerHTML = `
                 <div class="info-text">
-                    <p><strong>নাম:</strong> ${info.name || 'অজানা'} (${uid})</p>
-                    <p><strong>মোবাইল:</strong> ${info.phone || phoneKey}</p>
+                    <p><strong>নাম:</strong> ${escapeAttr(info.name || 'অজানা')} (${escapeAttr(uid)})</p>
+                    <p><strong>মোবাইল:</strong> ${escapeAttr(info.phone || phoneKey)}</p>
                 </div>
-                <button class="save-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="unblockUser('${phoneKey}')">আনব্লক</button>
+                <button class="save-btn" style="width:auto; padding:7px 12px; font-size:12px;" onclick="unblockUser('${escapeAttr(phoneKey)}')">আনব্লক</button>
             `;
             bDiv.appendChild(card);
         });
@@ -455,15 +705,19 @@
         const text = document.getElementById('msgInput').value.trim();
         if (!text) return;
 
-        push(chatRef, {
+        const payload = {
             type: 'text',
             sender: sender,
-            to: 'all',
-            toLabel: 'Everyone',
+            to: selectedTarget ? selectedTarget.toKey : 'all',
+            toLabel: selectedTarget ? selectedTarget.label : 'Everyone',
+            targetPhone: selectedTarget ? selectedTarget.phone : '',
+            targetUserId: selectedTarget ? selectedTarget.userId : '',
             text: text,
             isAdmin: true,
             time: Date.now()
-        }).then(() => {
+        };
+
+        push(chatRef, payload).then(() => {
             document.getElementById('msgInput').value = '';
         }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
     };
@@ -473,7 +727,7 @@
         msgBox.innerHTML = "";
 
         if (!snapshot.exists()) {
-            msgBox.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>এখনো কোনো মেসেজ নেই।</p>";
+            msgBox.innerHTML = "<p style='text-align:center; color:#64748b; font-size:13px;'>এখনো কোনো মেসেজ নেই।</p>";
             return;
         }
 
@@ -481,29 +735,39 @@
             const key = child.key;
             const m = child.val();
             const uid = !m.isAdmin ? (m.userId || buildUserIdFromPhone(m.phone)) : "";
-            const baseName = m.rawName || m.sender;
-            const displaySender = (!m.isAdmin && uid && !String(m.sender).includes(uid))
+            const baseName = m.rawName || m.sender || "User";
+            const displaySender = (!m.isAdmin && uid && !String(m.sender || "").includes(uid))
                 ? `${baseName} (${uid})`
-                : m.sender;
+                : (m.sender || "User");
 
-            const isPrivate = Boolean(m.to && m.to !== 'all' && !m.isAdmin);
+            const isPrivate = Boolean(m.to && m.to !== 'all');
             const targetText = m.toLabel || m.to || 'Everyone';
             const modeBadge = isPrivate
-                ? `<span class="dm-badge">PRIVATE → ${targetText}</span>`
+                ? `<span class="dm-badge">DIRECT → ${escapeAttr(targetText)}</span>`
                 : `<span class="pub-badge">PUBLIC</span>`;
 
             const contentHtml = (m.type === 'audio' && m.audioData)
-                ? `<audio controls src="${m.audioData}"></audio>`
-                : `<div class="text">${m.text || ''}</div>`;
+                ? `<audio controls src="${escapeAttr(m.audioData)}"></audio>`
+                : `<div class="text">${escapeAttr(m.text || '')}</div>`;
+
+            const replyName = m.isAdmin ? (m.toLabel || baseName) : baseName;
+            const replyPhone = m.isAdmin ? (m.targetPhone || '') : (m.phone || '');
+            const replyUid = m.isAdmin ? (m.targetUserId || '') : uid;
+            const safeReplyName = String(replyName).replace(/'/g, "\\'");
 
             const div = document.createElement('div');
-            div.className = m.isAdmin ? 'msg admin-msg' : (isPrivate ? 'msg private-msg' : 'msg');
+            div.className = isPrivate ? 'msg private-msg' : (m.isAdmin ? 'msg admin-msg' : 'msg');
+            div.onclick = () => {
+                if (!m.isAdmin) {
+                    startDirectChat(safeReplyName, replyPhone, replyUid);
+                }
+            };
             div.innerHTML = `
                 <div class="msg-body">
-                    <div class="sender">${displaySender}${modeBadge}</div>
+                    <div class="sender">${escapeAttr(displaySender)}${modeBadge}</div>
                     ${contentHtml}
                 </div>
-                <button class="del-msg-btn" title="মেসেজ মুছুন" onclick="deleteSingleMsg('${key}')">&times;</button>
+                <button class="del-msg-btn" title="মেসেজ মুছুন" onclick="event.stopPropagation(); deleteSingleMsg('${escapeAttr(key)}')">&times;</button>
             `;
             msgBox.appendChild(div);
         });
@@ -546,32 +810,51 @@
         }).catch(err => alert("সমস্যা হয়েছে: " + err.message));
     };
 
-    onValue(friendsRef, (snapshot) => {
+    function renderFriendsList() {
         const listDiv = document.getElementById('friendList');
         listDiv.innerHTML = "";
 
-        if (!snapshot.exists()) {
-            listDiv.innerHTML = "<p style='font-size:13px; color:#666;'>কোনো তথ্য সেভ করা নেই।</p>";
+        if (!latestFriends.length) {
+            listDiv.innerHTML = "<p style='font-size:13px; color:#64748b;'>কোনো তথ্য সেভ করা নেই।</p>";
             return;
         }
 
-        snapshot.forEach((child) => {
-            const key = child.key;
-            const data = child.val();
+        latestFriends.forEach((itemObj) => {
+            const { key, data } = itemObj;
             const uid = data.userId || buildUserIdFromPhone(data.phone);
+            const cleanPhone = String(data.phone || "").trim();
+            const safeName = String(data.name || "").replace(/'/g, "\\'");
+            const isSelected = Boolean(
+                selectedTarget &&
+                ((cleanPhone && selectedTarget.phone === cleanPhone) ||
+                 (uid && selectedTarget.userId === uid) ||
+                 selectedTarget.name === data.name)
+            );
 
             const card = document.createElement('div');
-            card.className = 'card-item';
+            card.className = isSelected ? 'card-item friend-card selected-friend' : 'card-item friend-card';
+            card.onclick = () => startDirectChat(safeName, cleanPhone, uid);
             card.innerHTML = `
                 <div class="info-text">
-                    <p><strong>নাম:</strong> ${data.name} ${uid ? `(${uid})` : ''}</p>
-                    <p><strong>মোবাইল:</strong> ${data.phone}</p>
-                    <p><strong>ঠিকানা:</strong> ${data.address || 'দেওয়া হয়নি'}</p>
+                    <p><strong>নাম:</strong> ${escapeAttr(data.name)} ${uid ? `(${escapeAttr(uid)})` : ''}</p>
+                    <p><strong>মোবাইল:</strong> ${escapeAttr(data.phone)}</p>
+                    <p><strong>ঠিকানা:</strong> ${escapeAttr(data.address || 'দেওয়া হয়নি')}</p>
+                    <span class="chat-tag-pill">${isSelected ? 'সরাসরি চ্যাট চালু আছে' : 'ট্যাপ করে সরাসরি চ্যাট করুন'}</span>
                 </div>
-                <button class="delete-btn" onclick="deleteFriend('${key}')">মুছুন</button>
+                <button class="delete-btn" onclick="event.stopPropagation(); deleteFriend('${escapeAttr(key)}')">মুছুন</button>
             `;
             listDiv.appendChild(card);
         });
+    }
+
+    onValue(friendsRef, (snapshot) => {
+        latestFriends = [];
+        if (snapshot.exists()) {
+            snapshot.forEach((child) => {
+                latestFriends.push({ key: child.key, data: child.val() });
+            });
+        }
+        renderFriendsList();
     });
 
     window.deleteFriend = function(key) {
@@ -579,6 +862,8 @@
             remove(ref(db, 'friends/' + key));
         }
     };
+
+    renderTargetBanner();
 </script>
 
 </body>
