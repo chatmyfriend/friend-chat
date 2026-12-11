@@ -1,4 +1,4 @@
-package com.amarps.app
+package com.friendchat.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
