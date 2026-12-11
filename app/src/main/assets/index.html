@@ -2,1260 +2,425 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0f766e">
-    <title>ফ্রেন্ড লগইন, রেজিস্ট্রেশন ও চ্যাট</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Friend Chat</title>
     <style>
-        :root {
-            --bg-page: #dce8e1;
-            --bg-surface: #ffffff;
-            --bg-soft: #f4f7fa;
-            --bg-subtle: #e9eff5;
-            --bg-chat-image: url("bg-forest.jpg");
-            --chat-overlay: rgba(12, 42, 24, 0.24);
-            --text-main: #0f172a;
-            --text-muted: #475569;
-            --border-color: #cbd5e1;
-            --primary: #0f766e;
-            --primary-hover: #0d625b;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --danger: #dc2626;
-            --my-msg-bg: rgba(220, 252, 231, 0.96);
-            --my-msg-border: #16a34a;
-            --other-msg-bg: rgba(255, 255, 255, 0.95);
-            --admin-msg-bg: rgba(219, 234, 254, 0.96);
-            --priv-msg-bg: rgba(254, 243, 199, 0.96);
-            --priv-msg-border: #d97706;
-            --grp-msg-bg: rgba(237, 233, 254, 0.96);
-            --grp-msg-border: #7c3aed;
-            --notif-bg: #ecfdf5;
-            --notif-border: #10b981;
-            --notif-code-bg: #ffffff;
-            --notif-text: #064e3b;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-
-            --zone1-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(236, 253, 245, 0.95) 55%, rgba(209, 250, 229, 0.96) 100%);
-            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(15, 118, 110, 0.12);
-
-            --zone2-header: linear-gradient(180deg, #2dd4bf 0%, #0f766e 48%, #1d4ed8 100%);
-            --zone2-shine: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(7, 26, 48, 0.35), 0 4px 12px rgba(15, 23, 42, 0.18);
-        }
-
-        body.dark-theme {
-            --bg-page: #090d16;
-            --bg-surface: #111827;
-            --bg-soft: #1b2436;
-            --bg-subtle: #1f293d;
-            --bg-chat-image: url("bg-forest.jpg");
-            --chat-overlay: rgba(5, 14, 9, 0.54);
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border-color: #2c3a52;
-            --primary: #14b8a6;
-            --primary-hover: #0d9488;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --danger: #ef4444;
-            --my-msg-bg: rgba(19, 56, 41, 0.95);
-            --my-msg-border: #22c55e;
-            --other-msg-bg: rgba(17, 24, 39, 0.94);
-            --admin-msg-bg: rgba(23, 42, 77, 0.95);
-            --priv-msg-bg: rgba(59, 43, 16, 0.95);
-            --priv-msg-border: #f59e0b;
-            --grp-msg-bg: rgba(46, 28, 84, 0.95);
-            --grp-msg-border: #a78bfa;
-            --notif-bg: #0f2922;
-            --notif-border: #14b8a6;
-            --notif-code-bg: #111827;
-            --notif-text: #a7f3d0;
-            --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-
-            --zone1-bg: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(19, 48, 44, 0.95) 55%, rgba(15, 39, 34, 0.97) 100%);
-            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.35);
-
-            --zone2-header: linear-gradient(180deg, #14b8a6 0%, #0f766e 48%, #1e40af 100%);
-            --zone2-shine: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(3, 7, 18, 0.55), 0 4px 12px rgba(0, 0, 0, 0.45);
-        }
-
         * {
             box-sizing: border-box;
         }
-
-        html, body {
+        :root {
+            --page-bg: linear-gradient(155deg, #3b0710 0%, #7d192b 42%, #d87385 78%, #f8e3e7 100%);
+            --header-bg: linear-gradient(180deg, #9e1f36 0%, #5c0c1a 65%, #36040d 100%);
+            --panel-bg: linear-gradient(180deg, rgba(255, 249, 250, 0.94) 0%, rgba(247, 228, 232, 0.92) 100%);
+            --banner-bg: linear-gradient(180deg, #fde2e7 0%, #f5bac6 100%);
+            --bubble-in: linear-gradient(180deg, #ffffff 0%, #fff4f6 100%);
+            --bubble-out: linear-gradient(180deg, #ffe3e9 0%, #f8bcc8 100%);
+            --text-main: #2b070e;
+            --text-muted: #6e0f20;
+        }
+        body.dark-mode {
+            --page-bg: linear-gradient(155deg, #1a0207 0%, #3b0710 48%, #6e1526 100%);
+            --header-bg: linear-gradient(180deg, #5c0c1a 0%, #2b030a 100%);
+            --panel-bg: linear-gradient(180deg, rgba(59, 7, 16, 0.95) 0%, rgba(36, 4, 10, 0.95) 100%);
+            --banner-bg: linear-gradient(180deg, #5c0c1a 0%, #3b0710 100%);
+            --bubble-in: linear-gradient(180deg, #4a0b16 0%, #32050d 100%);
+            --bubble-out: linear-gradient(180deg, #7d192b 0%, #520a18 100%);
+            --text-main: #fff5f7;
+            --text-muted: #f8c2cd;
+        }
+        body {
             margin: 0;
             padding: 0;
-            height: 100%;
-            overflow: hidden;
-        }
-
-        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            padding: 8px;
             height: 100dvh;
-            max-height: 100dvh;
-            display: flex;
-            justify-content: center;
-            align-items: stretch;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-
-        .box {
-            background: var(--bg-surface);
-            width: 100%;
-            max-width: 460px;
-            height: calc(100dvh - 16px);
-            max-height: calc(100dvh - 16px);
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
             display: flex;
             flex-direction: column;
-            position: relative;
+            background: var(--page-bg);
+            color: var(--text-main);
+            overflow: hidden;
         }
-
-        .header {
-            background: var(--zone2-header);
+        .glossy-3d-btn {
+            border: 1px solid rgba(255, 220, 226, 0.65);
+            border-radius: 12px;
             color: #ffffff;
-            padding: 13px 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow:
+                0 3px 0 #38040d,
+                0 5px 11px rgba(74, 10, 22, 0.28),
+                inset 0 1.5px 2px rgba(255, 220, 226, 0.65);
+            transition: transform 0.08s ease;
+        }
+        .glossy-3d-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #38040d;
+        }
+        .top-bar {
+            flex-shrink: 0;
+            background: var(--header-bg);
+            color: #ffffff;
+            padding: 11px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: bold;
-            font-size: 15px;
             gap: 8px;
-            flex-shrink: 0;
-            z-index: 2;
-            box-shadow: var(--zone2-shine);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-            position: relative;
+            border-bottom: 1px solid rgba(255, 210, 218, 0.35);
+            box-shadow:
+                0 5px 12px rgba(42, 4, 11, 0.35),
+                inset 0 2px 2px rgba(255, 210, 218, 0.4);
+            z-index: 5;
         }
-
-        .header::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 50%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.02));
-            pointer-events: none;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .icon-btn, .logout-btn {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 100%);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            padding: 5px 9px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
+        .user-title {
+            font-size: 15.5px;
+            font-weight: 700;
             white-space: nowrap;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 rgba(15, 23, 42, 0.35), 0 4px 8px rgba(0, 0, 0, 0.2);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
         }
-
-        .icon-btn:active, .logout-btn:active {
-            transform: translateY(2px);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(15, 23, 42, 0.35);
-        }
-
-        .icon-btn.muted {
-            background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
-            border-color: rgba(254, 202, 202, 0.7);
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 3px 0 #7f1d1d, 0 4px 8px rgba(127, 29, 29, 0.35);
-        }
-
-        .login-screen, .blocked-screen {
-            padding: 20px 18px;
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            position: relative;
-            background-color: #164e2b;
-            z-index: 1;
-        }
-
-        .login-screen::before, .blocked-screen::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(var(--chat-overlay), var(--chat-overlay)),
-                var(--bg-chat-image);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .login-card-panel {
-            position: relative;
-            z-index: 1;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 16px;
-            box-shadow: var(--shadow);
-        }
-
-        .top-theme-strip {
+        .top-actions {
             display: flex;
-            justify-content: flex-end;
-            margin-bottom: 10px;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
-
-        .theme-pill-btn {
-            background: linear-gradient(180deg, #ffffff 0%, #dcfce7 100%);
-            color: #064e3b;
-            border: 1px solid #86efac;
+        .icon-pill-btn {
+            width: 33px;
+            height: 33px;
             border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 12px;
-            font-weight: bold;
+            border: 1px solid rgba(255, 220, 226, 0.65);
+            background: linear-gradient(180deg, #b82942 0%, #5c0c1a 100%);
+            color: #ffe0e6;
+            font-size: 14px;
             cursor: pointer;
-            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #15803d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                0 3px 0 #33030c,
+                inset 0 1px 2px rgba(255, 220, 226, 0.6);
         }
-
-        body.dark-theme .theme-pill-btn {
-            background: linear-gradient(180deg, #1f293d 0%, #111827 100%);
-            color: #a7f3d0;
-            border-color: #0d9488;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 0 #042f2e;
-        }
-
-        .blocked-screen {
-            display: none;
-            text-align: center;
-        }
-
-        .blocked-screen h3 {
-            margin-top: 0;
-            color: var(--danger);
-            margin-bottom: 10px;
-        }
-
-        .blocked-screen p {
-            color: var(--text-muted);
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .mail-box {
-            margin-top: 16px;
-            padding: 12px;
-            background: var(--bg-soft);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            font-size: 14px;
-        }
-
-        .mail-box a {
-            color: var(--accent);
-            font-weight: bold;
-            text-decoration: none;
-            word-break: break-all;
-        }
-
-        .auth-switch {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 4px;
-            gap: 4px;
-            margin-bottom: 16px;
-        }
-
-        .auth-tab {
-            border: none;
-            background: transparent;
-            padding: 9px 10px;
-            border-radius: 9px;
-            font-size: 14px;
-            font-weight: bold;
-            color: var(--text-muted);
-            cursor: pointer;
-        }
-
-        .auth-tab.active {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
-            color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #115e59;
-        }
-
-        .login-card-panel h3 {
-            margin-top: 0;
-            text-align: center;
-            color: var(--primary);
-            margin-bottom: 14px;
-            font-size: 18px;
-        }
-
-        .input-group {
-            margin-bottom: 12px;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-size: 13px;
-            font-weight: bold;
-            color: var(--text-main);
-        }
-
-        .input-group input, .input-group textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-soft);
-            color: var(--text-main);
-            border-radius: 9px;
-            font-size: 14px;
-            outline: none;
-            font-family: inherit;
-        }
-
-        .input-group input:focus, .input-group textarea:focus {
-            border-color: var(--primary);
-        }
-
-        .id-preview {
-            font-size: 12px;
-            color: var(--primary);
-            font-weight: 600;
-            margin-top: 4px;
-            min-height: 16px;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 11px;
-            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
-            color: #ffffff;
-            border: 1px solid #93c5fd;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 4px;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 3px 0 #1e3a8a, 0 5px 10px rgba(37, 99, 235, 0.25);
-        }
-
-        .btn:active {
+        .icon-pill-btn:active {
             transform: translateY(2px);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #1e3a8a;
+            box-shadow: 0 1px 0 #33030c;
         }
-
-        .btn-secondary {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 55%, #115e59 100%);
-            border-color: #99f6e4;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 3px 0 #134e4a, 0 5px 10px rgba(15, 118, 110, 0.25);
-        }
-
-        .btn-secondary:active {
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #134e4a;
-        }
-
-        .otp-section {
-            display: none;
-            margin-top: 14px;
-            padding-top: 14px;
-            border-top: 1px dashed var(--border-color);
-        }
-
-        .info-msg {
-            color: var(--primary);
-            font-size: 13px;
-            text-align: center;
-            margin-top: 10px;
-            line-height: 1.4;
-            font-weight: 600;
-        }
-
-        .error-msg {
-            color: var(--danger);
-            font-size: 13px;
-            text-align: center;
-            margin-top: 10px;
-            min-height: 18px;
-            line-height: 1.4;
-            font-weight: 600;
-        }
-
-        .code-notif-banner {
-            display: none;
-            background: var(--notif-bg);
-            border: 1px solid var(--notif-border);
-            border-left: 5px solid var(--primary);
-            border-radius: 12px;
-            padding: 11px 12px;
-            margin-top: 12px;
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14);
-        }
-
-        .code-notif-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-            font-weight: bold;
-            color: var(--notif-text);
-            margin-bottom: 6px;
-        }
-
-        .code-notif-close {
-            background: transparent;
-            border: none;
-            color: var(--notif-text);
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            padding: 0 4px;
-        }
-
-        .code-notif-body {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .code-value {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 3px;
-            color: var(--notif-text);
-            background: var(--notif-code-bg);
-            padding: 5px 10px;
-            border-radius: 8px;
-            border: 1px dashed var(--notif-border);
-        }
-
-        .code-action-btn {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
-            color: #ffffff;
-            border: 1px solid #99f6e4;
-            border-radius: 8px;
-            padding: 7px 11px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #115e59;
-        }
-
-        .chat-screen {
-            display: none;
-            flex-direction: column;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .search-bar {
-            display: flex;
-            gap: 6px;
-            padding: 8px 10px;
-            background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(16, 185, 129, 0.35);
-            align-items: center;
-            flex-shrink: 0;
-            z-index: 2;
-            box-shadow: var(--zone1-shine);
-        }
-
-        .search-bar input {
-            flex: 1;
-            padding: 7px 10px;
-            border: 1px solid rgba(15, 118, 110, 0.35);
-            border-radius: 9px;
-            font-size: 13px;
-            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
-            color: #0f172a;
-            min-width: 0;
-            box-shadow: inset 0 2px 4px rgba(15, 118, 110, 0.08), 0 1px 0 #ffffff;
-        }
-
-        body.dark-theme .search-bar input {
-            background: linear-gradient(180deg, #1e293b 0%, #0f2922 100%);
-            color: #f1f5f9;
-            border-color: rgba(20, 184, 166, 0.4);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
-        }
-
-        .search-btn, .clear-search-btn, .create-grp-btn {
-            border-radius: 9px;
-            padding: 7px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
-        }
-
-        .search-btn:active, .clear-search-btn:active, .create-grp-btn:active {
-            transform: translateY(2px);
-        }
-
-        .search-btn {
-            background: linear-gradient(180deg, #34d399 0%, #059669 52%, #047857 100%);
-            color: #ffffff;
-            border: 1px solid #a7f3d0;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #064e3b, 0 4px 8px rgba(5, 150, 105, 0.28);
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-        }
-
-        .create-grp-btn {
-            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 55%, #5b21b6 100%);
-            color: #ffffff;
-            border: 1px solid #ddd6fe;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #4c1d95, 0 4px 8px rgba(124, 58, 237, 0.28);
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-        }
-
-        .clear-search-btn {
-            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #cbd5e1 100%);
-            color: #0f172a;
-            border: 1px solid #ffffff;
-            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #64748b, 0 4px 8px rgba(15, 23, 42, 0.16);
-        }
-
-        body.dark-theme .clear-search-btn {
-            background: linear-gradient(180deg, #334155 0%, #1e293b 60%, #0f172a 100%);
-            color: #f1f5f9;
-            border-color: #475569;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 3px 0 #020617;
-        }
-
-        .window-tabs {
-            display: flex;
-            overflow-x: auto;
-            background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
-            padding: 7px 8px;
-            gap: 7px;
-            scrollbar-width: thin;
-            flex-shrink: 0;
-            z-index: 2;
-        }
-
-        .win-tab {
-            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%);
-            color: #064e3b;
-            border: 1px solid #86efac;
-            border-radius: 18px;
-            padding: 6px 13px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #16a34a, 0 4px 8px rgba(22, 163, 74, 0.16);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
-        }
-
-        .win-tab.group-tab {
-            background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 55%, #ddd6fe 100%);
-            color: #4c1d95;
-            border-color: #c4b5fd;
-            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #7c3aed, 0 4px 8px rgba(124, 58, 237, 0.16);
-        }
-
-        .win-tab.locked-group-tab {
-            background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
-            color: #9a3412;
-            border-color: #fdba74;
-            box-shadow: inset 0 1px 1px #ffffff, 0 3px 0 #ea580c, 0 4px 8px rgba(234, 88, 12, 0.16);
-        }
-
-        .win-tab:active {
-            transform: translateY(2px);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 1px 0 #16a34a;
-        }
-
-        .win-tab.active {
-            background: linear-gradient(180deg, #34d399 0%, #0f766e 55%, #115e59 100%);
-            color: #ffffff;
-            border-color: #a7f3d0;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #042f2e, 0 4px 10px rgba(15, 118, 110, 0.35);
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-        }
-
-        .win-tab.group-tab.active {
-            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 55%, #5b21b6 100%);
-            color: #ffffff;
-            border-color: #ddd6fe;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #3b0764, 0 4px 10px rgba(124, 58, 237, 0.35);
-        }
-
-        body.dark-theme .win-tab {
-            background: linear-gradient(180deg, #1f293d 0%, #132a24 100%);
-            color: #d1fae5;
-            border-color: #0d9488;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 3px 0 #042f2e;
-        }
-
-        body.dark-theme .win-tab.group-tab {
-            background: linear-gradient(180deg, #2e1c54 0%, #1e1338 100%);
-            color: #ede9fe;
-            border-color: #8b5cf6;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 3px 0 #2e1065;
-        }
-
-        body.dark-theme .win-tab.locked-group-tab {
-            background: linear-gradient(180deg, #431407 0%, #270c04 100%);
-            color: #fed7aa;
-            border-color: #ea580c;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 3px 0 #1c0802;
-        }
-
-        body.dark-theme .win-tab.active {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 60%, #1d4ed8 100%);
-            color: #ffffff;
-            border-color: #99f6e4;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 3px 0 #020617;
-        }
-
-        body.dark-theme .win-tab.group-tab.active {
-            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 60%, #4c1d95 100%);
-            color: #ffffff;
-            border-color: #ddd6fe;
-        }
-
-        .presence-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-
-        .presence-dot.online {
-            background: #22c55e;
-            box-shadow: 0 0 6px #22c55e;
-        }
-
-        .presence-dot.offline {
-            background: #94a3b8;
-        }
-
-        .unread-dot {
-            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
-            color: #ffffff;
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 10px;
-            font-weight: bold;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.25);
-        }
-
-        .active-window-banner {
-            background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+        .logout-btn {
             padding: 7px 12px;
             font-size: 12px;
-            color: var(--text-main);
-            font-weight: 600;
+            background: linear-gradient(180deg, #a82038 0%, #5c0c1a 100%);
+        }
+        .sub-controls {
+            flex-shrink: 0;
+            background: var(--panel-bg);
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(92, 12, 26, 0.16);
+        }
+        .search-row {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
             gap: 6px;
-            flex-shrink: 0;
-            z-index: 2;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-        }
-
-        .status-pill-online {
-            background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
-            color: #166534;
-            border: 1px solid #22c55e;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .status-pill-offline {
-            background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
-            color: #475569;
-            border: 1px solid #94a3b8;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .dm-mode-tag {
-            background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
-            color: #92400e;
-            border: 1px solid #f59e0b;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #d97706;
-        }
-
-        .grp-mode-tag {
-            background: linear-gradient(180deg, #f5f3ff 0%, #ddd6fe 100%);
-            color: #5b21b6;
-            border: 1px solid #8b5cf6;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #6d28d9;
-        }
-
-        .pub-mode-tag {
-            background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%);
-            color: #065f46;
-            border: 1px solid #34d399;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #059669;
-        }
-
-        .group-action-bar {
-            display: none;
-            padding: 8px 12px;
-            background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(124, 58, 237, 0.3);
-            flex-shrink: 0;
-            z-index: 2;
-        }
-
-        .group-action-bar.show {
-            display: block;
-        }
-
-        .join-request-box {
-            display: flex;
-            justify-content: space-between;
+            margin-bottom: 7px;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            font-size: 12px;
-            font-weight: 600;
         }
-
-        .join-req-btn {
-            background: linear-gradient(180deg, #34d399 0%, #059669 55%, #047857 100%);
+        .search-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 11px;
+            border-radius: 11px;
+            border: 1px solid #d49ba7;
+            font-size: 13px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%);
+            color: #36040d;
+            box-shadow: inset 0 2px 4px rgba(92, 12, 26, 0.08);
+        }
+        .btn-search {
+            padding: 8px 11px;
+            font-size: 12px;
+            background: linear-gradient(180deg, #b82942 0%, #680d1e 100%);
+        }
+        .btn-group {
+            padding: 8px 10px;
+            font-size: 12px;
+            background: linear-gradient(180deg, #881337 0%, #4c0519 100%);
+            white-space: nowrap;
+        }
+        .btn-reset {
+            padding: 8px 10px;
+            font-size: 12px;
+            background: linear-gradient(180deg, #9e4756 0%, #5c1c28 100%);
+        }
+        .room-pills {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+        .room-pill {
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(180deg, #fff6f8 0%, #f3d4da 100%);
+            color: #5c0c1a;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow:
+                0 2px 0 #9c5664,
+                inset 0 1px 2px rgba(255, 255, 255, 0.95);
+        }
+        .room-pill.active {
+            background: linear-gradient(180deg, #a82038 0%, #5c0c1a 100%);
             color: #ffffff;
-            border: 1px solid #a7f3d0;
-            border-radius: 9px;
+            border-color: rgba(255, 220, 226, 0.6);
+            box-shadow:
+                0 2px 0 #33030c,
+                inset 0 1.5px 2px rgba(255, 210, 218, 0.65);
+        }
+        .window-banner {
+            flex-shrink: 0;
+            background: var(--banner-bg);
+            color: var(--text-main);
             padding: 6px 12px;
             font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 0 #064e3b;
-        }
-
-        .join-req-btn:disabled {
-            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
-            border-color: #e2e8f0;
-            color: #1e293b;
-            box-shadow: none;
-            cursor: default;
-        }
-
-        .pending-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .pending-item {
+            font-weight: 700;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 9px;
-            padding: 6px 10px;
-            font-size: 12px;
+            border-bottom: 1px solid rgba(157, 43, 64, 0.22);
         }
-
-        .pending-btns {
-            display: flex;
-            gap: 5px;
-        }
-
-        .allow-btn {
-            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
-            color: #ffffff;
-            border: 1px solid #a7f3d0;
-            border-radius: 7px;
-            padding: 4px 10px;
+        .all-btn {
+            padding: 4px 11px;
             font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #064e3b;
+            background: linear-gradient(180deg, #b82942 0%, #6e0f20 100%);
         }
-
-        .reject-btn {
-            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
-            color: #ffffff;
-            border: 1px solid #fecaca;
-            border-radius: 7px;
-            padding: 4px 9px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #7f1d1d;
-        }
-
-        .messages-wrapper {
+        #chatMessages {
             flex: 1;
             min-height: 0;
-            position: relative;
-            overflow: hidden;
-            background-color: #164e2b;
-        }
-
-        .messages-wrapper::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(var(--chat-overlay), var(--chat-overlay)),
-                var(--bg-chat-image);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .messages {
-            position: relative;
-            z-index: 1;
-            height: 100%;
-            padding: 12px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            background: transparent;
+            gap: 8px;
         }
-
-        .empty-chat-note {
-            text-align: center;
-            color: #ffffff;
-            background: rgba(15, 23, 42, 0.65);
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 13px;
+        .date-separator {
             align-self: center;
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #fff7f9 0%, #f8dce2 100%);
+            color: #5c0c1a;
+            border: 1px solid #e3aab6;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 13px;
+            border-radius: 999px;
+            margin: 5px 0 2px;
+            box-shadow:
+                0 2px 6px rgba(74, 10, 22, 0.16),
+                inset 0 1px 1px rgba(255, 255, 255, 0.9);
         }
-
-        .msg {
-            background: var(--other-msg-bg);
-            padding: 10px 12px;
-            border-radius: 12px;
+        .msg-bubble {
+            position: relative;
+            flex-shrink: 0;
             max-width: 78%;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-            word-wrap: break-word;
-            align-self: flex-start;
-            border-left: 3px solid #64748b;
-            flex-shrink: 0;
-        }
-
-        .msg.my-msg {
-            align-self: flex-end;
-            background: var(--my-msg-bg);
-            border-left: none;
-            border-right: 3px solid var(--my-msg-border);
-        }
-
-        .msg.admin-msg {
-            align-self: flex-start;
-            background: var(--admin-msg-bg);
-            border-left: 3px solid var(--accent);
-            border-right: none;
-        }
-
-        .msg.private-msg:not(.my-msg) {
-            background: var(--priv-msg-bg);
-            border-left: 3px solid var(--priv-msg-border);
-        }
-
-        .msg.group-msg:not(.my-msg) {
-            background: var(--grp-msg-bg);
-            border-left: 3px solid var(--grp-msg-border);
-        }
-
-        .msg .sender {
-            font-size: 12px;
-            font-weight: bold;
-            color: var(--accent);
-            margin-bottom: 4px;
-        }
-
-        .msg.my-msg .sender {
-            color: var(--my-msg-border);
-        }
-
-        .dm-pill {
-            display: inline-block;
-            background: var(--priv-msg-bg);
-            color: #d97706;
-            border: 1px solid var(--priv-msg-border);
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 10px;
-            margin-left: 4px;
-        }
-
-        .grp-pill {
-            display: inline-block;
-            background: var(--grp-msg-bg);
-            color: var(--grp-msg-border);
-            border: 1px solid var(--grp-msg-border);
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 10px;
-            margin-left: 4px;
-        }
-
-        .msg .text {
-            font-size: 14px;
+            padding: 8px 12px 21px 12px;
+            border-radius: 14px;
+            background: var(--bubble-in);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             color: var(--text-main);
-            line-height: 1.4;
+            box-shadow:
+                0 3px 8px rgba(74, 10, 22, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.95);
+            cursor: pointer;
+            word-wrap: break-word;
         }
-
-        .msg audio {
-            width: 210px;
-            max-width: 100%;
-            height: 36px;
-            margin-top: 4px;
+        .msg-bubble.incoming {
+            align-self: flex-start;
+            border-top-left-radius: 4px;
+            border-left: 3px solid #9e1f36;
         }
-
-        .voice-status {
+        .msg-bubble.outgoing {
+            align-self: flex-end;
+            background: var(--bubble-out);
+            border-top-right-radius: 4px;
+            border-right: 3px solid #680d1e;
+        }
+        .msg-sender {
             font-size: 12px;
-            color: var(--danger);
-            font-weight: bold;
-            padding: 0 12px 4px;
-            background: var(--bg-surface);
-            min-height: 0;
+            font-weight: 700;
+            color: #6e0f20;
+            margin-bottom: 2px;
+        }
+        .msg-bubble.outgoing .msg-sender {
+            color: #4a0814;
+        }
+        body.dark-mode .msg-sender {
+            color: #fbc6d0;
+        }
+        body.dark-mode .msg-bubble.outgoing .msg-sender {
+            color: #ffe4e8;
+        }
+        .msg-text {
+            font-size: 14px;
+            line-height: 1.35;
+            padding-right: 48px;
+        }
+        .msg-time-corner {
+            position: absolute;
+            right: 9px;
+            bottom: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            color: #881337;
+            pointer-events: none;
+        }
+        body.dark-mode .msg-time-corner {
+            color: #fda4af;
+        }
+        .msg-bubble audio {
+            max-width: 210px;
+            height: 34px;
+            margin-top: 3px;
+        }
+        .bottom-composer {
             flex-shrink: 0;
-            z-index: 2;
-        }
-
-        .voice-status:empty {
-            padding: 0;
-            display: none;
-        }
-
-        .input-area {
+            background: var(--panel-bg);
+            padding: 8px 10px;
             display: flex;
-            padding: 10px;
-            background: var(--zone1-bg);
-            border-top: 1px solid rgba(16, 185, 129, 0.35);
             gap: 7px;
             align-items: center;
-            flex-shrink: 0;
-            z-index: 2;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-top: 1px solid rgba(92, 12, 26, 0.16);
         }
-
-        .input-area input {
+        .bottom-composer input {
             flex: 1;
-            padding: 10px 11px;
-            border: 1px solid rgba(15, 118, 110, 0.35);
-            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
-            color: #0f172a;
-            border-radius: 10px;
-            font-size: 14px;
             min-width: 0;
-            box-shadow: inset 0 2px 4px rgba(15, 118, 110, 0.08), 0 1px 0 #ffffff;
-        }
-
-        body.dark-theme .input-area input {
-            background: linear-gradient(180deg, #1e293b 0%, #0f2922 100%);
-            color: #f1f5f9;
-            border-color: rgba(20, 184, 166, 0.4);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
-        }
-
-        .mic-btn {
             padding: 10px 12px;
-            background: linear-gradient(180deg, #34d399 0%, #0f766e 55%, #115e59 100%);
-            color: #ffffff;
-            border: 1px solid #a7f3d0;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #042f2e, 0 4px 8px rgba(15, 118, 110, 0.3);
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
-        }
-
-        .mic-btn:active {
-            transform: translateY(2px);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #042f2e;
-        }
-
-        .mic-btn.recording {
-            background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
-            border-color: #fecaca;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 3px 0 #7f1d1d, 0 4px 8px rgba(220, 38, 38, 0.35);
-        }
-
-        .send-btn {
-            padding: 10px 14px;
-            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
-            color: #ffffff;
-            border: 1px solid #93c5fd;
-            border-radius: 10px;
+            border-radius: 12px;
+            border: 1px solid #d49ba7;
             font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
+            background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%);
+            color: #36040d;
+            box-shadow: inset 0 2px 4px rgba(92, 12, 26, 0.08);
+        }
+        .voice-btn {
+            padding: 10px 12px;
+            font-size: 12.5px;
+            background: linear-gradient(180deg, #9e1f36 0%, #5c0c1a 100%);
             white-space: nowrap;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 0 #1e3a8a, 0 4px 8px rgba(37, 99, 235, 0.3);
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
-
-        .send-btn:active {
-            transform: translateY(2px);
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 #1e3a8a;
+        .send-btn {
+            padding: 10px 16px;
+            font-size: 13px;
+            background: linear-gradient(180deg, #b82942 0%, #680d1e 100%);
+            white-space: nowrap;
         }
-
         .modal-backdrop {
-            display: none;
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.65);
-            z-index: 50;
+            background: rgba(36, 4, 10, 0.65);
+            display: none;
+            align-items: center;
             justify-content: center;
-            align-items: center;
-            padding: 14px;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal-card {
-            background: var(--bg-surface);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            width: 100%;
-            max-width: 390px;
             padding: 16px;
-            box-shadow: var(--shadow);
+            z-index: 50;
         }
-
-        .modal-head {
+        .modal-backdrop.show {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
         }
-
-        .modal-head h4 {
-            margin: 0;
-            font-size: 16px;
-            color: var(--primary);
+        .modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: linear-gradient(180deg, #fff9fa 0%, #f7e4e8 100%);
+            color: #36040d;
+            border-radius: 16px;
+            border: 1px solid #e3aab6;
+            padding: 18px;
+            box-shadow: 0 12px 28px rgba(42, 4, 11, 0.35);
         }
-
-        .modal-close-btn {
-            background: var(--bg-subtle);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 4px 9px;
-            font-weight: bold;
-            cursor: pointer;
+        .modal-card h3 {
+            margin: 0 0 12px;
+            font-size: 17px;
+            color: #5c0c1a;
         }
-
-        .modal-hint {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 4px;
-            line-height: 1.4;
+        .modal-card input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid #d49ba7;
+            font-size: 14px;
+            background: #ffffff;
+            color: #36040d;
         }
-
         .modal-actions {
             display: flex;
             gap: 8px;
-            margin-top: 12px;
+            justify-content: flex-end;
         }
     </style>
 </head>
 <body>
 
-<div class="box">
-    <div id="blockedScreen" class="blocked-screen">
-        <div class="login-card-panel">
-            <div class="top-theme-strip">
-                <button type="button" class="theme-pill-btn" onclick="toggleAppTheme()">🌓 থিম</button>
-            </div>
-            <h3>আপনার অ্যাক্সেস বন্ধ করা হয়েছে</h3>
-            <p>নিরাপত্তা বা অ্যাডমিন নিয়ন্ত্রণের কারণে এই অ্যাকাউন্ট থেকে চ্যাট অ্যাক্সেস সাময়িকভাবে বন্ধ রাখা হয়েছে।</p>
-            <div class="mail-box">
-                অ্যাক্সেস পেতে মেইল করুন:<br>
-                <a id="adminMailLink" href="mailto:chatmyfriend00@gmail.com?subject=Chat%20Access%20Request">chatmyfriend00@gmail.com</a>
-            </div>
-        </div>
+<div class="top-bar">
+    <div class="user-title" id="currentUserTitle">Guest (ID-0000)</div>
+    <div class="top-actions">
+        <button class="icon-pill-btn" id="themeBtn" onclick="toggleTheme()" title="থিম বদলান">🌙</button>
+        <button class="icon-pill-btn" onclick="alert('ব্যাকগ্রাউন্ড নোটিফিকেশন সক্রিয় রয়েছে।')" title="নোটিফিকেশন">🔔</button>
+        <button class="glossy-3d-btn logout-btn" onclick="openLoginModal()">লগআউট</button>
     </div>
+</div>
 
-    <div id="loginScreen" class="login-screen">
-        <div class="login-card-panel">
-            <div class="top-theme-strip">
-                <button type="button" id="loginThemeBtn" class="theme-pill-btn" onclick="toggleAppTheme()">🌙 ডার্ক থিম</button>
-            </div>
-
-            <div class="auth-switch">
-                <button type="button" id="tabLogin" class="auth-tab active" onclick="switchAuthMode('login')">লগইন</button>
-                <button type="button" id="tabRegister" class="auth-tab" onclick="switchAuthMode('register')">রেজিস্ট্রেশন</button>
-            </div>
-
-            <h3 id="authHeading">ফ্রেন্ড লগইন</h3>
-
-            <div class="input-group">
-                <label>আপনার নাম *:</label>
-                <input type="text" id="loginName" placeholder="নাম লিখুন...">
-            </div>
-
-            <div class="input-group">
-                <label>মোবাইল নম্বর *:</label>
-                <input type="tel" id="loginPhone" placeholder="017xxxxxxxx" oninput="updateGeneratedIdPreview()">
-                <div id="idPreview" class="id-preview"></div>
-            </div>
-
-            <div class="input-group">
-                <label>পাসওয়ার্ড *:</label>
-                <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন...">
-            </div>
-
-            <button id="authSubmitBtn" class="btn btn-secondary" onclick="requestOtpCode()">ভেরিফিকেশন কোড পাঠান</button>
-
-            <div id="codeNotifBanner" class="code-notif-banner">
-                <div class="code-notif-top">
-                    <span>🔔 নতুন ভেরিফিকেশন কোড নোটিফিকেশন</span>
-                    <button type="button" class="code-notif-close" onclick="dismissCodeNotif()" title="বন্ধ করুন">×</button>
-                </div>
-                <div class="code-notif-body">
-                    <span id="notifCodeValue" class="code-value">------</span>
-                    <button type="button" class="code-action-btn" onclick="applyNotifCode()">কোড বসান ও কপি করুন</button>
-                </div>
-            </div>
-
-            <div id="otpSection" class="otp-section">
-                <div class="input-group">
-                    <label>৬ সংখ্যার কোড লিখুন *:</label>
-                    <input type="text" id="otpInput" maxlength="6" placeholder="যেমন: 482910" onkeypress="if(event.key==='Enter') verifyAndLogin()">
-                </div>
-                <button class="btn" onclick="verifyAndLogin()">কোড যাচাই ও প্রবেশ করুন</button>
-            </div>
-
-            <div id="statusMsg" class="info-msg"></div>
-            <div id="loginError" class="error-msg"></div>
-        </div>
+<div class="sub-controls">
+    <div class="search-row">
+        <input type="text" id="searchInput" placeholder="ID, নাম বা গ্রুপ খুঁজুন..." oninput="renderMessages()">
+        <button class="glossy-3d-btn btn-search" onclick="renderMessages()">খুঁজুন</button>
+        <button class="glossy-3d-btn btn-group" onclick="openGroupModal()">+ প্রাইভেট গ্রুপ</button>
+        <button class="glossy-3d-btn btn-reset" onclick="resetFilters()">রিসেট</button>
     </div>
+    <div class="room-pills" id="roomPills">
+        <button class="room-pill active" data-room="all" onclick="selectRoom('all', this)">Public Group</button>
+    </div>
+</div>
 
-    <div id="chatScreen" class="chat-screen">
-        <div class="header">
-            <span id="welcomeUser">লাইভ চ্যাট</span>
-            <div class="header-actions">
-                <button id="themeBtn" class="icon-btn" onclick="toggleAppTheme()" title="থিম পরিবর্তন">🌙</button>
-                <button id="soundBtn" class="icon-btn" onclick="toggleSoundMute()" title="সাউন্ড অন/মিউট">🔔</button>
-                <button class="logout-btn" onclick="handleLogout()">লগআউট</button>
-            </div>
-        </div>
+<div class="window-banner">
+    <span id="windowStatusText">বর্তমান উইন্ডো: Public Group</span>
+    <button class="glossy-3d-btn all-btn" onclick="selectRoom('all')">সবার জন্য</button>
+</div>
 
-        <div class="search-bar">
-            <input type="text" id="idSearchInput" placeholder="ID, নাম বা গ্রুপ খুঁজুন..." oninput="renderWindowTabs()" onkeypress="if(event.key==='Enter') searchAndOpenById()">
-            <button type="button" class="search-btn" onclick="searchAndOpenById()">খুঁজুন</button>
-            <button type="button" class="create-grp-btn" onclick="openPrivateGroupModal()">+ প্রাইভেট গ্রুপ</button>
-            <button type="button" class="clear-search-btn" onclick="clearIdSearch()">রিসেট</button>
-        </div>
+<div id="chatMessages"></div>
 
-        <div class="window-tabs" id="windowTabs">
-            <button class="win-tab active" data-win="all" onclick="openChatWindow('all')">Public Group</button>
-        </div>
+<div class="bottom-composer">
+    <input type="text" id="chatInput" placeholder="Public Group-এ মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button class="glossy-3d-btn voice-btn" id="voiceBtn" onclick="toggleVoiceRecord()">ভয়েস</button>
+    <button class="glossy-3d-btn send-btn" onclick="sendMessage()">পাঠান</button>
+</div>
 
-        <div class="active-window-banner">
-            <span id="activeWindowTitle">বর্তমান উইন্ডো: Public Group</span>
-            <span id="activeWindowBadge" class="pub-mode-tag">সবার জন্য</span>
-        </div>
-
-        <div id="groupActionBar" class="group-action-bar"></div>
-
-        <div class="messages-wrapper">
-            <div class="messages" id="messages">
-                <p class="empty-chat-note">মেসেজ লোড হচ্ছে...</p>
-            </div>
-        </div>
-
-        <div id="voiceStatus" class="voice-status"></div>
-
-        <div class="input-area">
-            <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendMessage()">
-            <button id="micBtn" class="mic-btn" onclick="toggleVoiceRecord()">ভয়েস</button>
-            <button class="send-btn" onclick="sendMessage()">পাঠান</button>
+<div class="modal-backdrop" id="loginModal">
+    <div class="modal-card">
+        <h3>ইউজার প্রোফাইল / লগইন</h3>
+        <input type="text" id="loginNameInput" placeholder="আপনার নাম...">
+        <input type="tel" id="loginPhoneInput" placeholder="মোবাইল নম্বর (যেমন: 01721725017)">
+        <div class="modal-actions">
+            <button class="glossy-3d-btn btn-reset" onclick="closeLoginModal()">বন্ধ</button>
+            <button class="glossy-3d-btn send-btn" onclick="saveProfile()">সেভ করুন</button>
         </div>
     </div>
 </div>
 
-<!-- প্রাইভেট গ্রুপ তৈরির মডাল -->
-<div id="privateGroupModal" class="modal-backdrop">
+<div class="modal-backdrop" id="groupModal">
     <div class="modal-card">
-        <div class="modal-head">
-            <h4>নতুন প্রাইভেট গ্রুপ তৈরি</h4>
-            <button type="button" class="modal-close-btn" onclick="closePrivateGroupModal()">×</button>
-        </div>
-        <div class="input-group">
-            <label>গ্রুপের নাম *:</label>
-            <input type="text" id="newGroupName" placeholder="যেমন: VIP Friends বা Study Group">
-        </div>
-        <div class="input-group">
-            <label>শুরুর সদস্যদের ID বা মোবাইল নম্বর (ঐচ্ছিক):</label>
-            <textarea id="newGroupMembers" rows="2" placeholder="যেমন: 5166, 9510 অথবা 017xxxxxxxx"></textarea>
-            <div class="modal-hint">অন্যরা চাইলে প্রাইভেট গ্রুপে “জয়েন রিকোয়েস্ট” পাঠাতে পারবে এবং আপনি অ্যাডমিন হিসেবে “এলাও” করলে তারা যুক্ত হবে।</div>
-        </div>
-        <div id="groupModalError" class="error-msg" style="margin-top:4px; margin-bottom:6px;"></div>
+        <h3>নতুন প্রাইভেট গ্রুপ</h3>
+        <input type="text" id="groupNameInput" placeholder="গ্রুপের নাম লিখুন...">
         <div class="modal-actions">
-            <button type="button" class="btn btn-secondary" onclick="createPrivateGroup()">গ্রুপ তৈরি করুন</button>
-            <button type="button" class="clear-search-btn" onclick="closePrivateGroupModal()">বাতিল</button>
+            <button class="glossy-3d-btn btn-reset" onclick="closeGroupModal()">বাতিল</button>
+            <button class="glossy-3d-btn btn-group" onclick="createPrivateGroup()">তৈরি করুন</button>
         </div>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, set, get, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, push, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyA4evvXrczMpxLyDNmAOwN2yJe28OHlAMA",
@@ -1264,1487 +429,360 @@
         projectId: "my-chat-c6ec1",
         storageBucket: "my-chat-c6ec1.firebasestorage.app",
         messagingSenderId: "975159962270",
-        appId: "1:975159962270:web:28fa5af0a1e2e33fece98f",
-        measurementId: "G-J9JDQLF86K"
+        appId: "1:975159962270:web:a21db3a93f5df137ece98f",
+        measurementId: "G-W60EGSZLRX"
     };
-
-    const FRIEND_PASSCODE = "1234";
-    const ADMIN_EMAIL = "chatmyfriend00@gmail.com";
-    const STORAGE_KEY = "loggedInFriendData";
-    const THEME_KEY = "friendChatThemeMode";
-    const BG_IMAGE_URL = "bg-forest.jpg";
-    const MAX_VOICE_SECONDS = 20;
-    const MAX_VOICE_BYTES = 1200000;
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const chatRef = ref(db, 'chats');
-    const friendsRef = ref(db, 'friends');
-    const requestsRef = ref(db, 'loginRequests');
-    const privateGroupsRef = ref(db, 'privateGroups');
-    const joinRequestsRef = ref(db, 'groupJoinRequests');
-    const presenceRef = ref(db, 'presence');
-    const connectedRef = ref(db, '.info/connected');
+    const chatsRef = ref(db, "chats");
+    const friendsRef = ref(db, "friends");
+    const groupsRef = ref(db, "privateGroups");
+    const blockedRef = ref(db, "blockedUsers");
 
-    let authMode = "login";
-    let currentFriendName = "";
-    let currentFriendPhone = "";
-    let currentUserId = "";
-    let generatedCode = "";
-    let isBlocked = false;
-    let codeListenerUnsub = null;
-    let presenceConnUnsub = null;
+    let currentUser = {
+        name: localStorage.getItem("fc_name") || "Mostak",
+        phone: localStorage.getItem("fc_phone") || "01721725017"
+    };
 
-    let activeWindow = "all";
-    const knownUsersMap = new Map();
-    const presenceByPhoneMap = new Map();
-    const privateGroupsMap = new Map();
-    const joinRequestsMap = new Map();
-    const unreadMap = new Map();
-    let latestChatSnapshot = null;
-
-    let isInitialLoad = true;
-    const seenMessageKeys = new Set();
-    let isMuted = false;
-    let audioCtx = null;
-
+    let activeRoom = "all";
+    let allMessages = [];
+    let friendsMap = {};
+    let groupsList = [];
+    let blockedSet = new Set();
     let mediaRecorder = null;
     let audioChunks = [];
-    let isRecording = false;
-    let recordTimer = null;
-    let secondsLeft = MAX_VOICE_SECONDS;
 
-    function applyBackgroundImage() {
-        const safeUrl = String(BG_IMAGE_URL || "").trim().replace(/"/g, '\\"');
-        document.documentElement.style.setProperty("--bg-chat-image", safeUrl ? `url("${safeUrl}")` : "none");
+    function buildUserId(phone) {
+        const clean = String(phone || "").replace(/[\s-]/g, "");
+        return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "ID-0000";
     }
 
-    function applyThemeMode(mode) {
-        const isDark = mode === "dark";
-        document.body.classList.toggle("dark-theme", isDark);
-        applyBackgroundImage();
-
-        const themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) {
-            themeMeta.setAttribute("content", isDark ? "#0d1320" : "#0f766e");
-        }
-
-        const headerBtn = document.getElementById("themeBtn");
-        if (headerBtn) {
-            headerBtn.textContent = isDark ? "☀️" : "🌙";
-        }
-
-        const loginThemeBtn = document.getElementById("loginThemeBtn");
-        if (loginThemeBtn) {
-            loginThemeBtn.textContent = isDark ? "☀️ লাইট থিম" : "🌙 ডার্ক থিম";
-        }
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
     }
 
-    window.toggleAppTheme = function() {
-        const nextMode = document.body.classList.contains("dark-theme") ? "light" : "dark";
-        localStorage.setItem(THEME_KEY, nextMode);
-        applyThemeMode(nextMode);
-    };
-
-    applyThemeMode(localStorage.getItem(THEME_KEY) || "light");
-
-    function normalizePhone(phone) {
-        return phone ? String(phone).replace(/[\s-]/g, "") : "";
-    }
-
-    function generateUserId(phone) {
-        const clean = normalizePhone(phone);
-        return clean.length >= 4 ? `ID-${clean.slice(-4)}` : "";
-    }
-
-    function formatLastSeen(ts) {
-        if (!ts) return "অফলাইন";
-        const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
-        if (diffSec < 60) return `${diffSec}s আগে সিন`;
-        const diffMin = Math.floor(diffSec / 60);
-        if (diffMin < 60) return `${diffMin}m আগে সিন`;
-        const diffHr = Math.floor(diffMin / 60);
-        if (diffHr < 24) return `${diffHr}h আগে সিন`;
-        const diffDay = Math.floor(diffHr / 24);
-        return `${diffDay}d আগে সিন`;
-    }
-
-    function getUserPresenceByIdOrPhone(uid, phone) {
-        const cleanPhone = normalizePhone(phone);
-        if (cleanPhone && presenceByPhoneMap.has(cleanPhone)) {
-            return presenceByPhoneMap.get(cleanPhone);
-        }
-        const targetUid = String(uid || "").toUpperCase();
-        if (targetUid) {
-            for (const p of presenceByPhoneMap.values()) {
-                if (String(p.userId || "").toUpperCase() === targetUid) {
-                    return p;
-                }
-            }
-        }
-        return { online: false, lastSeen: 0 };
-    }
-
-    function startPresenceTracking(name, phone, userId) {
-        const cleanPhone = normalizePhone(phone);
-        const uid = (userId || generateUserId(cleanPhone)).toUpperCase();
-        if (!cleanPhone) return;
-
-        if (typeof presenceConnUnsub === "function") {
-            presenceConnUnsub();
-            presenceConnUnsub = null;
-        }
-
-        const userPresRef = ref(db, 'presence/' + cleanPhone);
-
-        presenceConnUnsub = onValue(connectedRef, (snap) => {
-            if (!snap.val() || !currentFriendPhone || normalizePhone(currentFriendPhone) !== cleanPhone) {
-                return;
-            }
-            onDisconnect(userPresRef).set({
-                name: name || "Friend",
-                userId: uid,
-                phone: cleanPhone,
-                online: false,
-                lastSeen: Date.now()
-            }).then(() => {
-                set(userPresRef, {
-                    name: name || "Friend",
-                    userId: uid,
-                    phone: cleanPhone,
-                    online: document.visibilityState !== "hidden",
-                    lastSeen: Date.now()
-                }).catch(() => {});
-            }).catch(() => {});
-        });
-
-        set(userPresRef, {
-            name: name || "Friend",
-            userId: uid,
-            phone: cleanPhone,
-            online: document.visibilityState !== "hidden",
-            lastSeen: Date.now()
-        }).catch(() => {});
-    }
-
-    async function markCurrentUserOffline(phone, name, userId) {
-        const cleanPhone = normalizePhone(phone);
-        if (!cleanPhone) return;
-        const uid = (userId || generateUserId(cleanPhone)).toUpperCase();
-        try {
-            await set(ref(db, 'presence/' + cleanPhone), {
-                name: name || "Friend",
-                userId: uid,
-                phone: cleanPhone,
-                online: false,
-                lastSeen: Date.now()
-            });
-        } catch (e) {}
-    }
-
-    document.addEventListener("visibilitychange", () => {
-        if (!currentFriendPhone || isBlocked) return;
-        const cleanPhone = normalizePhone(currentFriendPhone);
-        const uid = (currentUserId || generateUserId(cleanPhone)).toUpperCase();
-        const isVis = document.visibilityState !== "hidden";
-        set(ref(db, 'presence/' + cleanPhone), {
-            name: currentFriendName || "Friend",
-            userId: uid,
-            phone: cleanPhone,
-            online: isVis,
-            lastSeen: Date.now()
-        }).catch(() => {});
-    });
-
-    window.addEventListener("pagehide", () => {
-        if (currentFriendPhone) {
-            markCurrentUserOffline(currentFriendPhone, currentFriendName, currentUserId);
-        }
-    });
-
-    onValue(presenceRef, (snap) => {
-        presenceByPhoneMap.clear();
-        if (snap.exists()) {
-            snap.forEach((child) => {
-                const p = child.val() || {};
-                const cleanP = normalizePhone(p.phone || child.key);
-                if (cleanP) {
-                    presenceByPhoneMap.set(cleanP, {
-                        name: p.name || "Friend",
-                        userId: String(p.userId || generateUserId(cleanP)).toUpperCase(),
-                        phone: cleanP,
-                        online: Boolean(p.online),
-                        lastSeen: Number(p.lastSeen || 0)
-                    });
-                }
-            });
-        }
-        renderWindowTabs();
-        updateWindowBanner();
-        renderGroupActionBar();
-    });
-
-    function normalizeMemberToken(rawToken) {
-        const cleaned = String(rawToken || "").trim().replace(/[\s-]/g, "");
-        if (!cleaned) return "";
-        if (/^id-\d+$/i.test(cleaned)) {
-            return cleaned.toUpperCase();
-        }
-        if (/^\d{4,}$/.test(cleaned)) {
-            return `ID-${cleaned.slice(-4)}`;
-        }
-        return "";
-    }
-
-    function isUserAllowedInGroup(group) {
-        if (!group) return false;
-        const myUid = (currentUserId || generateUserId(currentFriendPhone) || "").toUpperCase();
-        const myCleanPhone = normalizePhone(currentFriendPhone);
-        const members = Array.isArray(group.members) ? group.members : [];
-        const phones = Array.isArray(group.phones) ? group.phones : [];
-        return (
-            (myUid && members.includes(myUid)) ||
-            (myCleanPhone && phones.includes(myCleanPhone)) ||
-            (group.createdById && myUid && group.createdById === myUid)
-        );
-    }
-
-    function isGroupAdmin(group) {
-        if (!group) return false;
-        const myUid = (currentUserId || generateUserId(currentFriendPhone) || "").toUpperCase();
-        const myCleanPhone = normalizePhone(currentFriendPhone);
-        const admins = Array.isArray(group.admins) ? group.admins : [];
-        const adminPhones = Array.isArray(group.adminPhones) ? group.adminPhones : [];
-        return (
-            (group.createdById && myUid && group.createdById === myUid) ||
-            (myUid && admins.includes(myUid)) ||
-            (myCleanPhone && adminPhones.includes(myCleanPhone))
-        );
-    }
-
-    function hasUserRequestedJoin(groupId) {
-        const myUid = (currentUserId || generateUserId(currentFriendPhone) || "").toUpperCase();
-        if (!myUid) return false;
-        const reqsForGrp = joinRequestsMap.get(groupId);
-        return Boolean(reqsForGrp && reqsForGrp[myUid]);
-    }
-
-    function formatDisplayName(name, userId) {
-        return userId ? `${name} (${userId})` : name;
-    }
-
-    function isValidPhone(phone) {
-        return /^(?:\+?88)?01[3-9]\d{8}$/.test(normalizePhone(phone));
-    }
-
-    function showCodeNotification(code) {
-        if (!code) return;
-        const banner = document.getElementById('codeNotifBanner');
-        const valEl = document.getElementById('notifCodeValue');
-        valEl.textContent = code;
-        banner.style.display = 'block';
-        playRapid4BeatSound(true);
-    }
-
-    window.dismissCodeNotif = function() {
-        document.getElementById('codeNotifBanner').style.display = 'none';
-    };
-
-    window.applyNotifCode = function() {
-        const code = document.getElementById('notifCodeValue').textContent.trim();
-        if (!code || code === "------") return;
-        document.getElementById('otpInput').value = code;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(code).catch(() => {});
-        }
-        document.getElementById('statusMsg').textContent = `কোড (${code}) বসানো হয়েছে ও কপি করা হয়েছে।`;
-    };
-
-    function watchCodeForPhone(cleanPhone) {
-        if (typeof codeListenerUnsub === "function") {
-            codeListenerUnsub();
-            codeListenerUnsub = null;
-        }
-        const reqItemRef = ref(db, 'loginRequests/' + cleanPhone);
-        codeListenerUnsub = onValue(reqItemRef, async (snap) => {
-            if (!snap.exists()) return;
-            const blockSnap = await get(ref(db, 'blockedUsers/' + cleanPhone));
-            if (blockSnap.exists()) {
-                document.getElementById('codeNotifBanner').style.display = 'none';
-                applyBlockedState(true, generateUserId(cleanPhone), cleanPhone);
-                return;
-            }
-            const data = snap.val() || {};
-            if (data.code && !currentFriendPhone) {
-                generatedCode = String(data.code);
-                showCodeNotification(generatedCode);
-            }
+    function getEnglishDateLabel(timestamp) {
+        const num = Number(timestamp);
+        if (!num || Number.isNaN(num)) return "";
+        const d = new Date(num);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric"
         });
     }
 
-    window.switchAuthMode = function(mode) {
-        authMode = mode;
-        document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-        document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
-        document.getElementById('authHeading').textContent = mode === 'login' ? 'ফ্রেন্ড লগইন' : 'নতুন ফ্রেন্ড রেজিস্ট্রেশন';
-        document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'ভেরিফিকেশন কোড পাঠান' : 'রেজিস্ট্রেশন ও কোড পাঠান';
-        document.getElementById('loginError').textContent = '';
-        document.getElementById('statusMsg').textContent = '';
-        dismissCodeNotif();
-        updateGeneratedIdPreview();
-    };
-
-    window.updateGeneratedIdPreview = function() {
-        const phone = document.getElementById('loginPhone').value.trim();
-        const previewEl = document.getElementById('idPreview');
-        const uid = generateUserId(phone);
-        previewEl.textContent = uid ? `আপনার ইউজার ID হবে: ${uid}` : '';
-    };
-
-    function ensureAudioContext() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!audioCtx) {
-            audioCtx = new AudioCtx();
-        }
-        if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
+    function getEnglishTimeOnly(timestamp) {
+        const num = Number(timestamp);
+        if (!num || Number.isNaN(num)) return "";
+        const d = new Date(num);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        });
     }
 
-    document.addEventListener("pointerdown", () => {
-        ensureAudioContext();
-    }, { passive: true });
-
-    document.addEventListener("keydown", () => {
-        ensureAudioContext();
-    }, { passive: true });
-
-    // Rapid 4-Beat (র‍্যাপিড ৪-বিট) সাউন্ড সেট করা হয়েছে
-    function playRapid4BeatSound(isCompact = false) {
-        if (isMuted) return;
-        try {
-            const ctx = ensureAudioContext();
-            if (!ctx) return;
-
-            const now = ctx.currentTime;
-            const hit = (freqStart, freqEnd, start, dur, type = "square", peak = 0.55) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freqStart, now + start);
-                if (freqEnd && freqEnd !== freqStart) {
-                    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + start + dur);
-                }
-                gain.gain.setValueAtTime(0.001, now + start);
-                gain.gain.linearRampToValueAtTime(peak, now + start + 0.008);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now + start);
-                osc.stop(now + start + dur + 0.02);
-            };
-
-            const beats = isCompact ? 2 : 4;
-            for (let i = 0; i < beats; i++) {
-                hit(1046.5, 1396.9, i * 0.09, 0.07, "square", 0.52);
-            }
-        } catch (e) {}
+    function syncUserHeader() {
+        const uid = buildUserId(currentUser.phone);
+        document.getElementById("currentUserTitle").textContent = `${currentUser.name} (${uid})`;
+        localStorage.setItem("fc_name", currentUser.name);
+        localStorage.setItem("fc_phone", currentUser.phone);
+        localStorage.setItem("my_phone", currentUser.phone);
     }
 
-    function updateSoundButtonUI() {
-        const btn = document.getElementById('soundBtn');
-        if (!btn) return;
-        if (isMuted) {
-            btn.textContent = "🔕";
-            btn.classList.add("muted");
+    window.toggleTheme = function() {
+        document.body.classList.toggle("dark-mode");
+        const isDark = document.body.classList.contains("dark-mode");
+        document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    };
+
+    window.openLoginModal = function() {
+        document.getElementById("loginNameInput").value = currentUser.name;
+        document.getElementById("loginPhoneInput").value = currentUser.phone;
+        document.getElementById("loginModal").classList.add("show");
+    };
+
+    window.closeLoginModal = function() {
+        document.getElementById("loginModal").classList.remove("show");
+    };
+
+    window.saveProfile = function() {
+        const nameVal = document.getElementById("loginNameInput").value.trim() || "User";
+        const phoneVal = document.getElementById("loginPhoneInput").value.trim();
+        currentUser = { name: nameVal, phone: phoneVal };
+        syncUserHeader();
+
+        if (phoneVal) {
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            set(ref(db, "loginRequests/" + phoneVal.replace(/[\s-]/g, "")), {
+                name: nameVal,
+                userId: buildUserId(phoneVal),
+                phone: phoneVal,
+                code: code,
+                time: Date.now()
+            });
+        }
+        closeLoginModal();
+        renderMessages();
+    };
+
+    window.openGroupModal = function() {
+        document.getElementById("groupNameInput").value = "";
+        document.getElementById("groupModal").classList.add("show");
+    };
+
+    window.closeGroupModal = function() {
+        document.getElementById("groupModal").classList.remove("show");
+    };
+
+    window.createPrivateGroup = function() {
+        const gName = document.getElementById("groupNameInput").value.trim();
+        if (!gName) return;
+        push(groupsRef, { name: gName, createdBy: currentUser.name, time: Date.now() });
+        closeGroupModal();
+    };
+
+    window.selectRoom = function(roomKey, btnEl = null) {
+        activeRoom = roomKey || "all";
+        document.querySelectorAll(".room-pill").forEach(b => b.classList.remove("active"));
+        if (btnEl) {
+            btnEl.classList.add("active");
         } else {
-            btn.textContent = "🔔";
-            btn.classList.remove("muted");
+            const match = document.querySelector(`.room-pill[data-room="${CSS.escape(activeRoom)}"]`);
+            if (match) match.classList.add("active");
         }
-    }
 
-    window.toggleSoundMute = function() {
-        ensureAudioContext();
-        isMuted = !isMuted;
-        updateSoundButtonUI();
-        if (!isMuted) {
-            playRapid4BeatSound(true);
-        }
+        const label = activeRoom === "all" ? "Public Group" : activeRoom;
+        document.getElementById("windowStatusText").textContent = `বর্তমান উইন্ডো: ${label}`;
+        document.getElementById("chatInput").placeholder = `${label}-এ মেসেজ লিখুন...`;
+        renderMessages();
     };
 
-    function setupAdminMailLink(userId, phone) {
-        const linkEl = document.getElementById('adminMailLink');
-        const subject = encodeURIComponent(`চ্যাট অ্যাক্সেস অনুরোধ (${userId || phone || 'Friend'})`);
-        const body = encodeURIComponent(`আসসালামু আলাইকুম,\nআমার চ্যাট অ্যাক্সেস চালু করার অনুরোধ করছি।\nID: ${userId || 'N/A'}\nমোবাইল: ${phone || 'N/A'}`);
-        linkEl.href = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
-        linkEl.textContent = ADMIN_EMAIL;
-    }
-
-    function registerKnownUser(name, phone, userId) {
-        const cleanPhone = normalizePhone(phone);
-        const uid = (userId || generateUserId(cleanPhone)).toUpperCase();
-        if (!uid) return;
-        if (currentUserId && uid === currentUserId.toUpperCase()) return;
-
-        const cleanName = (name || "Friend").trim();
-        knownUsersMap.set(uid, {
-            userId: uid,
-            name: cleanName,
-            phone: cleanPhone
-        });
-        renderWindowTabs();
-    }
-
-    window.openPrivateGroupModal = function() {
-        if (!currentFriendName || !currentFriendPhone) return;
-        document.getElementById('newGroupName').value = '';
-        document.getElementById('newGroupMembers').value = '';
-        document.getElementById('groupModalError').textContent = '';
-        document.getElementById('privateGroupModal').classList.add('open');
+    window.resetFilters = function() {
+        document.getElementById("searchInput").value = "";
+        selectRoom("all");
     };
 
-    window.closePrivateGroupModal = function() {
-        document.getElementById('privateGroupModal').classList.remove('open');
-        document.getElementById('groupModalError').textContent = '';
-    };
+    function renderRoomPills() {
+        const container = document.getElementById("roomPills");
+        container.innerHTML = "";
 
-    window.createPrivateGroup = async function() {
-        const errEl = document.getElementById('groupModalError');
-        errEl.textContent = '';
-
-        if (!currentFriendName || !currentFriendPhone) {
-            errEl.textContent = 'আগে লগইন করুন।';
-            return;
-        }
-
-        const groupName = document.getElementById('newGroupName').value.trim();
-        const rawMembers = document.getElementById('newGroupMembers').value.trim();
-
-        if (!groupName) {
-            errEl.textContent = 'দয়া করে প্রাইভেট গ্রুপের নাম লিখুন।';
-            return;
-        }
-
-        const myCleanPhone = normalizePhone(currentFriendPhone);
-        const myUid = (currentUserId || generateUserId(myCleanPhone)).toUpperCase();
-
-        const memberSet = new Set();
-        const phoneSet = new Set();
-        if (myUid) memberSet.add(myUid);
-        if (myCleanPhone) phoneSet.add(myCleanPhone);
-
-        if (rawMembers) {
-            rawMembers.split(/[,;\n]+/).forEach((part) => {
-                const trimmed = part.trim();
-                const cleanNum = normalizePhone(trimmed);
-                if (isValidPhone(cleanNum)) {
-                    const normalizedP = cleanNum.startsWith("+88") ? cleanNum.slice(3) : cleanNum;
-                    phoneSet.add(normalizedP);
-                    const uidFromPhone = generateUserId(normalizedP);
-                    if (uidFromPhone) memberSet.add(uidFromPhone.toUpperCase());
-                } else {
-                    const uid = normalizeMemberToken(trimmed);
-                    if (uid) memberSet.add(uid);
-                }
-            });
-        }
-
-        const newRef = push(privateGroupsRef);
-        const groupId = newRef.key;
-        const groupObj = {
-            groupId: groupId,
-            name: groupName,
-            members: Array.from(memberSet),
-            phones: Array.from(phoneSet),
-            admins: myUid ? [myUid] : [],
-            adminPhones: myCleanPhone ? [myCleanPhone] : [],
-            createdBy: formatDisplayName(currentFriendName, myUid),
-            createdById: myUid,
-            createdAt: Date.now()
+        const addPill = (key, text) => {
+            const btn = document.createElement("button");
+            btn.className = activeRoom === key ? "room-pill active" : "room-pill";
+            btn.dataset.room = key;
+            btn.textContent = text;
+            btn.onclick = () => selectRoom(key, btn);
+            container.appendChild(btn);
         };
 
-        try {
-            await set(newRef, groupObj);
-            privateGroupsMap.set(groupId, groupObj);
-            closePrivateGroupModal();
-            openChatWindow(groupId);
-        } catch (err) {
-            errEl.textContent = 'গ্রুপ তৈরি করা যায়নি: ' + err.message;
-        }
-    };
+        addPill("all", "Public Group");
 
-    window.sendGroupJoinRequest = async function(groupId) {
-        if (!currentFriendName || !currentFriendPhone) return;
-        const grp = privateGroupsMap.get(groupId);
-        if (!grp) return;
-
-        const cleanPhone = normalizePhone(currentFriendPhone);
-        const uid = (currentUserId || generateUserId(cleanPhone)).toUpperCase();
-        if (!uid) return;
-
-        if (isUserAllowedInGroup(grp)) {
-            openChatWindow(groupId);
-            return;
-        }
-
-        try {
-            await set(ref(db, `groupJoinRequests/${groupId}/${uid}`), {
-                userId: uid,
-                name: currentFriendName,
-                phone: cleanPhone,
-                requestedAt: Date.now()
-            });
-            renderGroupActionBar();
-        } catch (err) {
-            alert("জয়েন রিকোয়েস্ট পাঠানো যায়নি: " + err.message);
-        }
-    };
-
-    window.approveJoinRequest = async function(groupId, reqUserId) {
-        const grp = privateGroupsMap.get(groupId);
-        if (!grp || !isGroupAdmin(grp)) return;
-
-        const reqsForGrp = joinRequestsMap.get(groupId) || {};
-        const reqInfo = reqsForGrp[reqUserId];
-        if (!reqInfo) return;
-
-        const cleanUid = String(reqInfo.userId || reqUserId).toUpperCase();
-        const cleanPhone = normalizePhone(reqInfo.phone);
-
-        const nextMembers = new Set(Array.isArray(grp.members) ? grp.members.map(m => String(m).toUpperCase()) : []);
-        const nextPhones = new Set(Array.isArray(grp.phones) ? grp.phones.map(p => normalizePhone(p)) : []);
-
-        if (cleanUid) nextMembers.add(cleanUid);
-        if (cleanPhone) nextPhones.add(cleanPhone);
-
-        try {
-            await set(ref(db, `privateGroups/${groupId}/members`), Array.from(nextMembers));
-            await set(ref(db, `privateGroups/${groupId}/phones`), Array.from(nextPhones));
-            await remove(ref(db, `groupJoinRequests/${groupId}/${cleanUid}`));
-        } catch (err) {
-            alert("অ্যাপ্রুভ করতে সমস্যা হয়েছে: " + err.message);
-        }
-    };
-
-    window.rejectJoinRequest = async function(groupId, reqUserId) {
-        const grp = privateGroupsMap.get(groupId);
-        if (!grp || !isGroupAdmin(grp)) return;
-
-        try {
-            await remove(ref(db, `groupJoinRequests/${groupId}/${String(reqUserId).toUpperCase()}`));
-        } catch (err) {
-            alert("রিকোয়েস্ট বাতিল করা যায়নি: " + err.message);
-        }
-    };
-
-    window.openChatWindow = function(winId) {
-        activeWindow = winId;
-        if (winId === "all" || !privateGroupsMap.has(winId) || isUserAllowedInGroup(privateGroupsMap.get(winId))) {
-            unreadMap.set(winId, 0);
-        }
-        updateWindowBanner();
-        renderGroupActionBar();
-        renderWindowTabs();
-        if (latestChatSnapshot) {
-            renderMessagesFromSnapshot(latestChatSnapshot);
-        }
-    };
-
-    window.searchAndOpenById = function() {
-        const rawQuery = document.getElementById('idSearchInput').value.trim().toLowerCase();
-        if (!rawQuery) return;
-
-        if (rawQuery === "public" || rawQuery === "group" || rawQuery === "all") {
-            openChatWindow("all");
-            return;
-        }
-
-        for (const grp of privateGroupsMap.values()) {
-            if (grp.name.toLowerCase().includes(rawQuery)) {
-                openChatWindow(grp.groupId);
-                return;
-            }
-        }
-
-        const normalizedIdQuery = rawQuery.startsWith("id-") ? rawQuery.toUpperCase() : `ID-${rawQuery.replace(/^id-?/i, "")}`;
-
-        for (const u of knownUsersMap.values()) {
-            const uidLower = u.userId.toLowerCase();
-            const nameLower = u.name.toLowerCase();
-            if (
-                uidLower === rawQuery ||
-                u.userId === normalizedIdQuery ||
-                uidLower.includes(rawQuery) ||
-                nameLower.includes(rawQuery)
-            ) {
-                openChatWindow(u.userId);
-                return;
-            }
-        }
-
-        alert("এই ID, নাম বা প্রাইভেট গ্রুপ পাওয়া যায়নি।");
-    };
-
-    window.clearIdSearch = function() {
-        document.getElementById('idSearchInput').value = '';
-        renderWindowTabs();
-    };
-
-    function updateWindowBanner() {
-        const titleEl = document.getElementById('activeWindowTitle');
-        const badgeEl = document.getElementById('activeWindowBadge');
-        const inputEl = document.getElementById('msgInput');
-        const micBtn = document.getElementById('micBtn');
-        const sendBtn = document.querySelector('.send-btn');
-
-        if (!titleEl || !badgeEl) return;
-
-        if (activeWindow === "all") {
-            let onlineCount = 0;
-            presenceByPhoneMap.forEach((p) => {
-                if (p.online) onlineCount++;
-            });
-            titleEl.textContent = `বর্তমান উইন্ডো: Public Group (${onlineCount} জন অনলাইন)`;
-            badgeEl.textContent = "সবার জন্য";
-            badgeEl.className = "pub-mode-tag";
-            inputEl.disabled = false;
-            micBtn.disabled = false;
-            sendBtn.disabled = false;
-            inputEl.placeholder = "Public Group-এ মেসেজ লিখুন...";
-        } else if (privateGroupsMap.has(activeWindow)) {
-            const grp = privateGroupsMap.get(activeWindow);
-            const memberList = Array.isArray(grp.members) ? grp.members : [];
-            let grpOnline = 0;
-            memberList.forEach((mUid) => {
-                const st = getUserPresenceByIdOrPhone(mUid, "");
-                if (st.online) grpOnline++;
-            });
-            const allowed = isUserAllowedInGroup(grp);
-            titleEl.textContent = `গ্রুপ: ${grp.name} (${grpOnline}/${memberList.length} অনলাইন)`;
-            badgeEl.textContent = allowed ? (isGroupAdmin(grp) ? "গ্রুপ অ্যাডমিন" : "সদস্য") : "জয়েন রিকোয়েস্ট প্রয়োজন";
-            badgeEl.className = "grp-mode-tag";
-            inputEl.disabled = !allowed;
-            micBtn.disabled = !allowed;
-            sendBtn.disabled = !allowed;
-            inputEl.placeholder = allowed
-                ? `${grp.name} গ্রুপে মেসেজ লিখুন...`
-                : "গ্রুপে যোগ হতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন...";
-        } else {
-            const u = knownUsersMap.get(activeWindow);
-            const pres = getUserPresenceByIdOrPhone(activeWindow, u ? u.phone : "");
-            const label = u ? `${u.name} (${u.userId})` : activeWindow;
-            titleEl.textContent = `প্রাইভেট চ্যাট: ${label}`;
-            if (pres.online) {
-                badgeEl.textContent = "🟢 অনলাইন";
-                badgeEl.className = "status-pill-online";
-            } else {
-                badgeEl.textContent = `⚫ ${formatLastSeen(pres.lastSeen)}`;
-                badgeEl.className = "status-pill-offline";
-            }
-            inputEl.disabled = false;
-            micBtn.disabled = false;
-            sendBtn.disabled = false;
-            inputEl.placeholder = `${u ? u.name : 'বন্ধু'}-কে প্রাইভেট মেসেজ লিখুন...`;
-        }
-    }
-
-    function renderGroupActionBar() {
-        const barEl = document.getElementById('groupActionBar');
-        if (!barEl) return;
-
-        barEl.innerHTML = "";
-        barEl.classList.remove("show");
-
-        if (!activeWindow || activeWindow === "all" || !privateGroupsMap.has(activeWindow)) {
-            return;
-        }
-
-        const grp = privateGroupsMap.get(activeWindow);
-        const allowed = isUserAllowedInGroup(grp);
-        const admin = isGroupAdmin(grp);
-        const reqsObj = joinRequestsMap.get(grp.groupId) || {};
-        const pendingList = Object.values(reqsObj);
-
-        if (!allowed) {
-            const alreadyRequested = hasUserRequestedJoin(grp.groupId);
-            barEl.classList.add("show");
-            barEl.innerHTML = `
-                <div class="join-request-box">
-                    <span>🔒 আপনি এখনো <b>${grp.name}</b> গ্রুপের সদস্য নন।</span>
-                    <button type="button" class="join-req-btn" ${alreadyRequested ? 'disabled' : ''} onclick="sendGroupJoinRequest('${grp.groupId}')">
-                        ${alreadyRequested ? '✓ রিকোয়েস্ট পাঠানো হয়েছে' : 'জয়েন রিকোয়েস্ট'}
-                    </button>
-                </div>
-            `;
-            return;
-        }
-
-        if (admin && pendingList.length > 0) {
-            barEl.classList.add("show");
-            const itemsHtml = pendingList.map((r) => {
-                const st = getUserPresenceByIdOrPhone(r.userId, r.phone);
-                const dotClass = st.online ? "online" : "offline";
-                return `
-                    <div class="pending-item">
-                        <span><span class="presence-dot ${dotClass}"></span> <b>${r.name || 'Friend'}</b> (${r.userId}) জয়েন করতে চায়</span>
-                        <div class="pending-btns">
-                            <button type="button" class="allow-btn" onclick="approveJoinRequest('${grp.groupId}', '${r.userId}')">এলাও</button>
-                            <button type="button" class="reject-btn" onclick="rejectJoinRequest('${grp.groupId}', '${r.userId}')">বাতিল</button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            barEl.innerHTML = `<div class="pending-list">${itemsHtml}</div>`;
-        }
-    }
-
-    function renderWindowTabs() {
-        const tabsEl = document.getElementById('windowTabs');
-        if (!tabsEl) return;
-
-        const searchEl = document.getElementById('idSearchInput');
-        const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
-
-        const pubUnread = unreadMap.get("all") || 0;
-        const pubBadge = (activeWindow !== "all" && pubUnread > 0)
-            ? `<span class="unread-dot">${pubUnread}</span>`
-            : "";
-
-        let html = `
-            <button class="win-tab ${activeWindow === 'all' ? 'active' : ''}" onclick="openChatWindow('all')">
-                Public Group${pubBadge}
-            </button>
-        `;
-
-        const visibleGroups = Array.from(privateGroupsMap.values())
-            .filter(grp => !q || grp.name.toLowerCase().includes(q))
-            .sort((a, b) => a.name.localeCompare(b.name, 'bn'));
-
-        visibleGroups.forEach((grp) => {
-            const allowed = isUserAllowedInGroup(grp);
-            const isActive = activeWindow === grp.groupId;
-            const count = allowed ? (unreadMap.get(grp.groupId) || 0) : 0;
-            const badgeHtml = (!isActive && count > 0)
-                ? `<span class="unread-dot">${count}</span>`
-                : "";
-
-            const tabClass = allowed
-                ? `win-tab group-tab ${isActive ? 'active' : ''}`
-                : `win-tab locked-group-tab ${isActive ? 'active' : ''}`;
-
-            const iconLabel = allowed ? "👥" : "➕";
-
-            html += `
-                <button class="${tabClass}" onclick="openChatWindow('${grp.groupId}')">
-                    ${iconLabel} ${grp.name}${badgeHtml}
-                </button>
-            `;
+        Object.values(friendsMap).forEach(f => {
+            const uid = f.userId || buildUserId(f.phone);
+            const label = `${f.name} (${uid})`;
+            addPill(label, label);
         });
 
-        const sortedUsers = Array.from(knownUsersMap.values())
-            .filter(u => !currentUserId || u.userId !== currentUserId.toUpperCase())
-            .filter(u => {
-                if (!q) return true;
-                return (
-                    u.userId.toLowerCase().includes(q) ||
-                    u.name.toLowerCase().includes(q)
-                );
-            })
-            .sort((a, b) => {
-                const aOn = getUserPresenceByIdOrPhone(a.userId, a.phone).online ? 1 : 0;
-                const bOn = getUserPresenceByIdOrPhone(b.userId, b.phone).online ? 1 : 0;
-                if (aOn !== bOn) return bOn - aOn;
-                return a.name.localeCompare(b.name, 'bn');
-            });
-
-        sortedUsers.forEach((u) => {
-            const isActive = activeWindow === u.userId;
-            const count = unreadMap.get(u.userId) || 0;
-            const badgeHtml = (!isActive && count > 0)
-                ? `<span class="unread-dot">${count}</span>`
-                : "";
-
-            const pres = getUserPresenceByIdOrPhone(u.userId, u.phone);
-            const dotClass = pres.online ? "online" : "offline";
-            const statusTitle = pres.online ? "অনলাইন" : formatLastSeen(pres.lastSeen);
-
-            html += `
-                <button class="win-tab ${isActive ? 'active' : ''}" title="${statusTitle}" onclick="openChatWindow('${u.userId}')">
-                    <span class="presence-dot ${dotClass}"></span> ${u.name} (${u.userId})${badgeHtml}
-                </button>
-            `;
-        });
-
-        tabsEl.innerHTML = html;
-    }
-
-    function getMessagePartnerId(m) {
-        if (!m.to || m.to === "all" || m.isAdmin) {
-            return "all";
-        }
-
-        if (m.chatType === "group" || privateGroupsMap.has(m.to)) {
-            const grp = privateGroupsMap.get(m.to);
-            if (grp && isUserAllowedInGroup(grp)) {
-                return m.to;
-            }
-            return null;
-        }
-
-        const myCleanPhone = normalizePhone(currentFriendPhone);
-        const msgSenderPhone = normalizePhone(m.phone);
-        const msgSenderId = m.userId || (msgSenderPhone ? generateUserId(msgSenderPhone) : "");
-
-        const iAmSender =
-            (currentUserId && msgSenderId === currentUserId) ||
-            (myCleanPhone && msgSenderPhone && myCleanPhone === msgSenderPhone);
-
-        if (iAmSender) {
-            return m.to;
-        }
-
-        const iAmReceiver =
-            (currentUserId && m.to === currentUserId) ||
-            (currentFriendName && currentUserId && m.to === formatDisplayName(currentFriendName, currentUserId));
-
-        if (iAmReceiver && msgSenderId) {
-            return msgSenderId;
-        }
-
-        return null;
-    }
-
-    function isMessageFromMe(m) {
-        if (m.isAdmin) return false;
-        const myCleanPhone = normalizePhone(currentFriendPhone);
-        const msgSenderPhone = normalizePhone(m.phone);
-        const msgSenderId = m.userId || (msgSenderPhone ? generateUserId(msgSenderPhone) : "");
-        return Boolean(
-            (currentUserId && msgSenderId === currentUserId) ||
-            (myCleanPhone && msgSenderPhone && myCleanPhone === msgSenderPhone)
-        );
-    }
-
-    function applyBlockedState(blocked, userId = "", phone = "") {
-        isBlocked = blocked;
-        setupAdminMailLink(userId || currentUserId, phone || currentFriendPhone);
-
-        if (blocked) {
-            localStorage.removeItem(STORAGE_KEY);
-            sessionStorage.removeItem(STORAGE_KEY);
-            document.getElementById('chatScreen').style.display = 'none';
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('blockedScreen').style.display = 'block';
-        } else {
-            document.getElementById('blockedScreen').style.display = 'none';
-            if (!currentFriendPhone) {
-                document.getElementById('loginScreen').style.display = 'block';
-            }
-        }
-    }
-
-    function watchPhoneBlockStatus(phone, userId) {
-        const cleanPhone = normalizePhone(phone);
-        onValue(ref(db, 'blockedUsers/' + cleanPhone), (snap) => {
-            if (snap.exists()) {
-                const blockedId = userId || generateUserId(cleanPhone);
-                markCurrentUserOffline(cleanPhone, currentFriendName, blockedId);
-                currentFriendPhone = "";
-                currentFriendName = "";
-                currentUserId = "";
-                applyBlockedState(true, blockedId, cleanPhone);
-            } else if (isBlocked) {
-                applyBlockedState(false);
-            }
+        groupsList.forEach(g => {
+            addPill(g.name, `🔒 ${g.name}`);
         });
     }
 
-    onValue(friendsRef, (snap) => {
-        if (!snap.exists()) return;
-        snap.forEach((child) => {
-            const d = child.val();
-            registerKnownUser(d.name, d.phone || child.key, d.userId);
-        });
-    });
-
-    onValue(requestsRef, (snap) => {
-        if (!snap.exists()) return;
-        snap.forEach((child) => {
-            const r = child.val();
-            registerKnownUser(r.name, r.phone || child.key, r.userId);
-        });
-    });
-
-    onValue(privateGroupsRef, (snap) => {
-        privateGroupsMap.clear();
-        if (snap.exists()) {
-            snap.forEach((child) => {
-                const grp = child.val() || {};
-                const gid = grp.groupId || child.key;
-                privateGroupsMap.set(gid, {
-                    ...grp,
-                    groupId: gid,
-                    members: Array.isArray(grp.members) ? grp.members.map(x => String(x).toUpperCase()) : [],
-                    phones: Array.isArray(grp.phones) ? grp.phones.map(x => normalizePhone(x)) : [],
-                    admins: Array.isArray(grp.admins) ? grp.admins.map(x => String(x).toUpperCase()) : [],
-                    adminPhones: Array.isArray(grp.adminPhones) ? grp.adminPhones.map(x => normalizePhone(x)) : []
-                });
-            });
-        }
-        updateWindowBanner();
-        renderGroupActionBar();
-        renderWindowTabs();
-        if (latestChatSnapshot) {
-            renderMessagesFromSnapshot(latestChatSnapshot);
-        }
-    });
-
-    onValue(joinRequestsRef, (snap) => {
-        joinRequestsMap.clear();
-        if (snap.exists()) {
-            snap.forEach((grpSnap) => {
-                const gid = grpSnap.key;
-                const reqMap = {};
-                grpSnap.forEach((uSnap) => {
-                    reqMap[String(uSnap.key).toUpperCase()] = uSnap.val() || {};
-                });
-                joinRequestsMap.set(gid, reqMap);
-            });
-        }
-        renderGroupActionBar();
-    });
-
-    setupAdminMailLink("", "");
-    updateSoundButtonUI();
-
-    const savedRaw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
-    if (savedRaw) {
-        try {
-            const parsed = JSON.parse(savedRaw);
-            const cleanPhone = normalizePhone(parsed.phone);
-            const uid = parsed.userId || generateUserId(cleanPhone);
-
-            if (cleanPhone && parsed.name) {
-                Promise.all([
-                    get(ref(db, 'blockedUsers/' + cleanPhone)),
-                    get(ref(db, 'friends/' + cleanPhone))
-                ]).then(([blockSnap, friendSnap]) => {
-                    if (blockSnap.exists()) {
-                        applyBlockedState(true, uid, cleanPhone);
-                    } else if (!friendSnap.exists()) {
-                        localStorage.removeItem(STORAGE_KEY);
-                        sessionStorage.removeItem(STORAGE_KEY);
-                        document.getElementById('loginError').textContent = "রেজিস্ট্রেশন ছাড়া প্রবেশের অনুমতি নেই। আগে রেজিস্ট্রেশন করুন।";
-                    } else {
-                        const persisted = JSON.stringify({
-                            name: parsed.name,
-                            phone: cleanPhone,
-                            userId: uid
-                        });
-                        localStorage.setItem(STORAGE_KEY, persisted);
-                        sessionStorage.setItem(STORAGE_KEY, persisted);
-                        showChat(parsed.name, cleanPhone, uid);
-                        watchPhoneBlockStatus(cleanPhone, uid);
-                    }
-                });
-            }
-        } catch (e) {}
-    }
-
-    window.requestOtpCode = async function() {
-        const name = document.getElementById('loginName').value.trim();
-        const phone = document.getElementById('loginPhone').value.trim();
-        const pass = document.getElementById('loginPass').value.trim();
-        const errDiv = document.getElementById('loginError');
-        const statusDiv = document.getElementById('statusMsg');
-
-        errDiv.textContent = "";
-        statusDiv.textContent = "";
-        dismissCodeNotif();
-
-        if (!name) {
-            errDiv.textContent = "দয়া করে আপনার নাম লিখুন!";
-            return;
-        }
-        if (!phone || !isValidPhone(phone)) {
-            errDiv.textContent = "সঠিক ১১ সংখ্যার মোবাইল নম্বর (017xxxxxxxx) লিখুন!";
-            return;
-        }
-        if (pass !== FRIEND_PASSCODE) {
-            errDiv.textContent = "পাসওয়ার্ড সঠিক নয়!";
+    window.sendMessage = function(audioBase64 = null) {
+        const cleanPhone = String(currentUser.phone || "").replace(/[\s-]/g, "");
+        if (cleanPhone && blockedSet.has(cleanPhone)) {
+            alert("আপনার নম্বরটি অ্যাডমিন কর্তৃক ব্লক করা হয়েছে।");
             return;
         }
 
-        const cleanPhone = normalizePhone(phone);
-        const uid = generateUserId(cleanPhone);
+        const inputEl = document.getElementById("chatInput");
+        const text = inputEl.value.trim();
+        if (!text && !audioBase64) return;
 
-        const [blockSnap, existingFriendSnap] = await Promise.all([
-            get(ref(db, 'blockedUsers/' + cleanPhone)),
-            get(ref(db, 'friends/' + cleanPhone))
-        ]);
+        const uid = buildUserId(currentUser.phone);
+        const nowTime = Date.now();
 
-        if (blockSnap.exists()) {
-            applyBlockedState(true, uid, cleanPhone);
-            return;
-        }
-
-        if (authMode === "register") {
-            if (existingFriendSnap.exists()) {
-                errDiv.textContent = "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে রেজিস্ট্রেশন করা আছে! একাধিকবার রেজিস্ট্রেশন করা যাবে না। অনুগ্রহ করে 'লগইন' ট্যাবে যান।";
-                return;
-            }
-            await set(ref(db, 'friends/' + cleanPhone), {
-                name: name,
-                userId: uid,
-                phone: cleanPhone,
-                registeredAt: Date.now()
-            });
-        } else {
-            if (!existingFriendSnap.exists()) {
-                errDiv.textContent = "এই নম্বর দিয়ে কোনো রেজিস্ট্রেশন পাওয়া যায়নি! আগে 'রেজিস্ট্রেশন' ট্যাব থেকে রেজিস্ট্রেশন সম্পন্ন করুন।";
-                return;
-            }
-        }
-
-        generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
-        watchCodeForPhone(cleanPhone);
-
-        set(ref(db, 'loginRequests/' + cleanPhone), {
-            name: name,
+        const payload = {
+            type: audioBase64 ? "audio" : "text",
+            sender: `${currentUser.name} (${uid})`,
+            rawName: currentUser.name,
             userId: uid,
-            phone: cleanPhone,
-            code: generatedCode,
-            isRegistration: authMode === "register",
-            requestedAt: Date.now()
-        }).then(() => {
-            document.getElementById('otpSection').style.display = 'block';
-            showCodeNotification(generatedCode);
-            statusDiv.textContent = authMode === "register"
-                ? `রেজিস্ট্রেশন সম্পন্ন (${uid})! অটো কোড নোটিফিকেশনে পাঠানো হয়েছে।`
-                : `ভেরিফিকেশন কোড (${uid}) নোটিফিকেশনে পাঠানো হয়েছে। কোড যাচাই করে প্রবেশ করুন।`;
-        }).catch((err) => {
-            errDiv.textContent = "কোড পাঠানো যায়নি: " + err.message;
-        });
-    };
-
-    window.verifyAndLogin = async function() {
-        const name = document.getElementById('loginName').value.trim();
-        const phone = document.getElementById('loginPhone').value.trim();
-        const pass = document.getElementById('loginPass').value.trim();
-        const enteredCode = document.getElementById('otpInput').value.trim();
-        const errDiv = document.getElementById('loginError');
-
-        errDiv.textContent = "";
-
-        if (!name || !isValidPhone(phone) || pass !== FRIEND_PASSCODE) {
-            errDiv.textContent = "আগে সঠিক নাম, মোবাইল নম্বর এবং পাসওয়ার্ড দিন!";
-            return;
-        }
-
-        const cleanPhone = normalizePhone(phone);
-        const uid = generateUserId(cleanPhone);
-
-        const [blockSnap, friendSnap] = await Promise.all([
-            get(ref(db, 'blockedUsers/' + cleanPhone)),
-            get(ref(db, 'friends/' + cleanPhone))
-        ]);
-
-        if (blockSnap.exists()) {
-            applyBlockedState(true, uid, cleanPhone);
-            return;
-        }
-
-        if (!friendSnap.exists()) {
-            errDiv.textContent = "রেজিস্ট্রেশন ছাড়া প্রবেশের অনুমতি নেই! আগে রেজিস্ট্রেশন করুন।";
-            return;
-        }
-
-        if (!generatedCode || enteredCode !== generatedCode) {
-            errDiv.textContent = "ভেরিফিকেশন কোড সঠিক নয়!";
-            return;
-        }
-
-        const existingData = friendSnap.val() || {};
-        await set(ref(db, 'friends/' + cleanPhone), {
-            name: name,
-            userId: uid,
-            phone: cleanPhone,
-            registeredAt: existingData.registeredAt || Date.now(),
-            lastLoginAt: Date.now()
-        });
-
-        const userSessionObj = JSON.stringify({
-            name: name,
-            phone: cleanPhone,
-            userId: uid
-        });
-        localStorage.setItem(STORAGE_KEY, userSessionObj);
-        sessionStorage.setItem(STORAGE_KEY, userSessionObj);
-
-        dismissCodeNotif();
-        showChat(name, cleanPhone, uid);
-        watchPhoneBlockStatus(cleanPhone, uid);
-    };
-
-    function showChat(name, phone, userId) {
-        currentFriendName = name;
-        currentFriendPhone = phone;
-        currentUserId = userId;
-        setupAdminMailLink(userId, phone);
-        knownUsersMap.delete(userId.toUpperCase());
-        activeWindow = "all";
-        updateWindowBanner();
-        renderGroupActionBar();
-        renderWindowTabs();
-        updateSoundButtonUI();
-        applyThemeMode(localStorage.getItem(THEME_KEY) || "light");
-        startPresenceTracking(name, phone, userId);
-        document.getElementById('blockedScreen').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('chatScreen').style.display = 'flex';
-        document.getElementById('welcomeUser').textContent = `${name} (${userId})`;
-        if (latestChatSnapshot) {
-            renderMessagesFromSnapshot(latestChatSnapshot);
-        }
-    }
-
-    window.handleLogout = async function() {
-        await markCurrentUserOffline(currentFriendPhone, currentFriendName, currentUserId);
-        if (typeof presenceConnUnsub === "function") {
-            presenceConnUnsub();
-            presenceConnUnsub = null;
-        }
-        localStorage.removeItem(STORAGE_KEY);
-        sessionStorage.removeItem(STORAGE_KEY);
-        currentFriendName = "";
-        currentFriendPhone = "";
-        currentUserId = "";
-        generatedCode = "";
-        activeWindow = "all";
-        unreadMap.clear();
-        dismissCodeNotif();
-        closePrivateGroupModal();
-        document.getElementById('loginPass').value = '';
-        document.getElementById('otpInput').value = '';
-        document.getElementById('otpSection').style.display = 'none';
-        document.getElementById('statusMsg').textContent = '';
-        document.getElementById('loginError').textContent = '';
-        document.getElementById('chatScreen').style.display = 'none';
-        document.getElementById('loginScreen').style.display = 'block';
-    };
-
-    function getActiveTargetInfo() {
-        if (activeWindow === "all") {
-            return { to: "all", toLabel: "Everyone", chatType: "public" };
-        }
-        if (privateGroupsMap.has(activeWindow)) {
-            const grp = privateGroupsMap.get(activeWindow);
-            return {
-                to: activeWindow,
-                toLabel: grp ? grp.name : activeWindow,
-                chatType: "group"
-            };
-        }
-        const info = knownUsersMap.get(activeWindow);
-        return {
-            to: activeWindow,
-            toLabel: info ? `${info.name} (${info.userId})` : activeWindow,
-            chatType: "private"
-        };
-    }
-
-    function canSendInActiveWindow() {
-        if (activeWindow === "all") return true;
-        if (privateGroupsMap.has(activeWindow)) {
-            return isUserAllowedInGroup(privateGroupsMap.get(activeWindow));
-        }
-        return true;
-    }
-
-    window.sendMessage = async function() {
-        if (!canSendInActiveWindow()) {
-            alert("এই প্রাইভেট গ্রুপে মেসেজ পাঠাতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন।");
-            return;
-        }
-        const text = document.getElementById('msgInput').value.trim();
-        if (!text || !currentFriendName || !currentFriendPhone) return;
-
-        const cleanPhone = normalizePhone(currentFriendPhone);
-        const uid = currentUserId || generateUserId(cleanPhone);
-        const target = getActiveTargetInfo();
-
-        const [blockSnap, friendSnap] = await Promise.all([
-            get(ref(db, 'blockedUsers/' + cleanPhone)),
-            get(ref(db, 'friends/' + cleanPhone))
-        ]);
-
-        if (blockSnap.exists()) {
-            applyBlockedState(true, uid, cleanPhone);
-            return;
-        }
-        if (!friendSnap.exists()) {
-            window.handleLogout();
-            return;
-        }
-
-        push(chatRef, {
-            type: 'text',
-            sender: formatDisplayName(currentFriendName, uid),
-            rawName: currentFriendName,
-            userId: uid,
-            phone: cleanPhone,
-            to: target.to,
-            toLabel: target.toLabel,
-            chatType: target.chatType,
-            text: text,
+            phone: currentUser.phone,
+            to: activeRoom,
+            toLabel: activeRoom === "all" ? "Everyone" : activeRoom,
+            text: audioBase64 ? "🎤 ভয়েস মেসেজ" : text,
+            audioData: audioBase64 || "",
             isAdmin: false,
-            time: Date.now()
-        }).then(() => {
-            document.getElementById('msgInput').value = '';
-        }).catch((err) => {
-            alert("মেসেজ পাঠানো যায়নি: " + err.message);
+            time: nowTime
+        };
+
+        push(chatsRef, payload).then(() => {
+            localStorage.setItem("last_msg_time", String(nowTime));
+            if (!audioBase64) inputEl.value = "";
         });
     };
 
     window.toggleVoiceRecord = async function() {
-        if (!canSendInActiveWindow()) {
-            alert("এই প্রাইভেট গ্রুপে ভয়েস পাঠাতে আগে জয়েন রিকোয়েস্ট ও অ্যাডমিন অনুমোদন নিন।");
+        const btn = document.getElementById("voiceBtn");
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+            btn.textContent = "ভয়েস";
             return;
         }
-        const statusEl = document.getElementById('voiceStatus');
-        const micBtn = document.getElementById('micBtn');
 
-        if (!isRecording) {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                statusEl.textContent = "এই ব্রাউজারে ভয়েস রেকর্ডিং সমর্থিত নয়।";
-                return;
-            }
-
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                audioChunks = [];
-                mediaRecorder = new MediaRecorder(stream);
-
-                mediaRecorder.ondataavailable = (e) => {
-                    if (e.data.size > 0) audioChunks.push(e.data);
-                };
-
-                mediaRecorder.onstop = async () => {
-                    clearInterval(recordTimer);
-                    isRecording = false;
-                    micBtn.classList.remove('recording');
-                    micBtn.textContent = "ভয়েস";
-                    statusEl.textContent = "ভয়েস নোট পাঠানো হচ্ছে...";
-
-                    stream.getTracks().forEach(t => t.stop());
-
-                    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-                    if (blob.size > MAX_VOICE_BYTES) {
-                        statusEl.textContent = "ভয়েস নোট খুব বড় হয়ে গেছে, একটু ছোট করে বলুন।";
-                        return;
-                    }
-
-                    const reader = new FileReader();
-                    reader.onloadend = async () => {
-                        const base64Audio = reader.result;
-                        const cleanPhone = normalizePhone(currentFriendPhone);
-                        const uid = currentUserId || generateUserId(cleanPhone);
-                        const target = getActiveTargetInfo();
-
-                        const [blockSnap, friendSnap] = await Promise.all([
-                            get(ref(db, 'blockedUsers/' + cleanPhone)),
-                            get(ref(db, 'friends/' + cleanPhone))
-                        ]);
-
-                        if (blockSnap.exists()) {
-                            applyBlockedState(true, uid, cleanPhone);
-                            return;
-                        }
-                        if (!friendSnap.exists()) {
-                            window.handleLogout();
-                            return;
-                        }
-
-                        push(chatRef, {
-                            type: 'audio',
-                            audioData: base64Audio,
-                            sender: formatDisplayName(currentFriendName, uid),
-                            rawName: currentFriendName,
-                            userId: uid,
-                            phone: cleanPhone,
-                            to: target.to,
-                            toLabel: target.toLabel,
-                            chatType: target.chatType,
-                            isAdmin: false,
-                            time: Date.now()
-                        }).then(() => {
-                            statusEl.textContent = "";
-                        }).catch(() => {
-                            statusEl.textContent = "ভয়েস নোট পাঠানো যায়নি।";
-                        });
-                    };
-                    reader.readAsDataURL(blob);
-                };
-
-                mediaRecorder.start();
-                isRecording = true;
-                secondsLeft = MAX_VOICE_SECONDS;
-                micBtn.classList.add('recording');
-                micBtn.textContent = "থামুন";
-                statusEl.textContent = `রেকর্ড হচ্ছে... (${secondsLeft}s বাকি)`;
-
-                recordTimer = setInterval(() => {
-                    secondsLeft--;
-                    if (secondsLeft <= 0) {
-                        stopVoiceRecord();
-                    } else {
-                        statusEl.textContent = `রেকর্ড হচ্ছে... (${secondsLeft}s বাকি)`;
-                    }
-                }, 1000);
-
-            } catch (err) {
-                statusEl.textContent = "মাইক্রোফোন অনুমতি দেওয়া হয়নি বা কাজ করছে না।";
-            }
-        } else {
-            stopVoiceRecord();
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = e => {
+                if (e.data.size > 0) audioChunks.push(e.data);
+            };
+            mediaRecorder.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                const blob = new Blob(audioChunks, { type: "audio/webm" });
+                const reader = new FileReader();
+                reader.onloadend = () => sendMessage(reader.result);
+                reader.readAsDataURL(blob);
+            };
+            mediaRecorder.start();
+            btn.textContent = "থামুন";
+        } catch {
+            alert("মাইক্রোফোন অনুমতি পাওয়া যায়নি।");
         }
     };
 
-    function stopVoiceRecord() {
-        clearInterval(recordTimer);
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-            mediaRecorder.stop();
+    function matchesCurrentRoom(m) {
+        if (activeRoom === "all") {
+            return !m.to || m.to === "all";
         }
+        const myUid = buildUserId(currentUser.phone);
+        const myLabel = `${currentUser.name} (${myUid})`;
+        const isDirectToMe = (m.targetPhone && m.targetPhone === currentUser.phone) ||
+            (m.targetUserId && m.targetUserId === myUid) ||
+            (m.toLabel && m.toLabel.includes(myUid));
+
+        return m.to === activeRoom ||
+            m.toLabel === activeRoom ||
+            (m.isAdmin && isDirectToMe) ||
+            (m.sender && m.sender.includes(activeRoom) && m.to === myLabel);
     }
 
-    function renderMessagesFromSnapshot(snapshot) {
-        if (isBlocked) return;
+    window.renderMessages = function() {
+        const box = document.getElementById("chatMessages");
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        box.innerHTML = "";
 
-        const msgBox = document.getElementById('messages');
-        msgBox.innerHTML = "";
+        const filtered = allMessages.filter(m => {
+            if (!matchesCurrentRoom(m)) return false;
+            if (!q) return true;
+            const hay = `${m.sender || ""} ${m.text || ""} ${m.toLabel || ""}`.toLowerCase();
+            return hay.includes(q);
+        });
 
-        if (activeWindow !== "all" && privateGroupsMap.has(activeWindow) && !isUserAllowedInGroup(privateGroupsMap.get(activeWindow))) {
-            msgBox.innerHTML = "<p class='empty-chat-note'>এই প্রাইভেট গ্রুপে যোগ হতে “জয়েন রিকোয়েস্ট” পাঠান এবং অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।</p>";
-            isInitialLoad = false;
+        if (!filtered.length) {
+            box.innerHTML = "<div class='date-separator'>No messages yet</div>";
             return;
         }
 
-        if (!snapshot.exists()) {
-            msgBox.innerHTML = "<p class='empty-chat-note'>এখনো কোনো মেসেজ নেই।</p>";
-            isInitialLoad = false;
-            return;
-        }
+        let lastDateLabel = "";
+        const myUid = buildUserId(currentUser.phone);
 
-        const windowCounts = new Map();
-        const visibleMessages = [];
-        let shouldPlaySound = false;
-
-        snapshot.forEach((child) => {
-            const key = child.key;
-            const m = child.val();
-
-            if (!m.isAdmin) {
-                const uid = m.userId || (m.phone ? generateUserId(m.phone) : "");
-                const baseName = m.rawName || m.sender || "Friend";
-                registerKnownUser(baseName, m.phone, uid);
+        filtered.forEach(m => {
+            const currentDateLabel = getEnglishDateLabel(m.time);
+            if (currentDateLabel && currentDateLabel !== lastDateLabel) {
+                const datePill = document.createElement("div");
+                datePill.className = "date-separator";
+                datePill.textContent = currentDateLabel;
+                box.appendChild(datePill);
+                lastDateLabel = currentDateLabel;
             }
 
-            const partnerId = getMessagePartnerId(m);
-            if (!partnerId) return;
+            const isMine = !m.isAdmin && (
+                (m.phone && currentUser.phone && m.phone === currentUser.phone) ||
+                (m.userId && m.userId === myUid)
+            );
 
-            if (!seenMessageKeys.has(key)) {
-                seenMessageKeys.add(key);
-                if (!isInitialLoad && !isMessageFromMe(m)) {
-                    shouldPlaySound = true;
+            const bubble = document.createElement("div");
+            bubble.className = `msg-bubble ${isMine ? "outgoing" : "incoming"}`;
+            bubble.onclick = () => {
+                if (!isMine && m.sender) {
+                    const targetRoom = m.isAdmin ? "all" : m.sender;
+                    if (targetRoom !== "all") selectRoom(targetRoom);
                 }
-            }
+            };
 
-            windowCounts.set(partnerId, (windowCounts.get(partnerId) || 0) + 1);
+            const timeOnly = getEnglishTimeOnly(m.time);
+            const bodyContent = (m.type === "audio" && m.audioData)
+                ? `<audio controls preload="none" src="${escapeHtml(m.audioData)}"></audio>`
+                : `<div class="msg-text">${escapeHtml(m.text || "")}</div>`;
 
-            if (partnerId === activeWindow) {
-                visibleMessages.push(m);
-            }
-        });
-
-        isInitialLoad = false;
-        if (shouldPlaySound) {
-            playRapid4BeatSound(false);
-        }
-
-        windowCounts.forEach((totalInWin, winKey) => {
-            if (winKey !== activeWindow) {
-                const prevSeen = unreadMap.get(winKey + "_seen") || 0;
-                const diff = Math.max(0, totalInWin - prevSeen);
-                if (diff > 0) unreadMap.set(winKey, diff);
-            } else {
-                unreadMap.set(winKey + "_seen", totalInWin);
-                unreadMap.set(winKey, 0);
-            }
-        });
-        renderWindowTabs();
-
-        if (visibleMessages.length === 0) {
-            let emptyText = "এই উইন্ডোতে এখনো কোনো মেসেজ নেই।";
-            if (activeWindow === "all") {
-                emptyText = "Public Group-এ এখনো কোনো মেসেজ নেই।";
-            } else if (privateGroupsMap.has(activeWindow)) {
-                emptyText = "এই প্রাইভেট গ্রুপে এখনো কোনো মেসেজ নেই।";
-            } else {
-                emptyText = "এই প্রাইভেট উইন্ডোতে এখনো কোনো মেসেজ নেই।";
-            }
-            msgBox.innerHTML = `<p class='empty-chat-note'>${emptyText}</p>`;
-            return;
-        }
-
-        visibleMessages.forEach((m) => {
-            const isMine = isMessageFromMe(m);
-            const isGroup = Boolean(m.chatType === "group" || (m.to && privateGroupsMap.has(m.to)));
-            const isPrivate = Boolean(!isGroup && m.to && m.to !== "all" && !m.isAdmin);
-            const label = m.isAdmin
-                ? m.sender
-                : formatDisplayName(m.rawName || m.sender, m.userId || (m.phone ? generateUserId(m.phone) : ""));
-
-            let tagHtml = "";
-            if (isGroup) {
-                tagHtml = `<span class="grp-pill">গ্রুপ</span>`;
-            } else if (isPrivate) {
-                tagHtml = `<span class="dm-pill">প্রাইভেট</span>`;
-            }
-
-            const div = document.createElement('div');
-            if (m.isAdmin) {
-                div.className = 'msg admin-msg';
-            } else if (isMine) {
-                div.className = 'msg my-msg';
-            } else if (isGroup) {
-                div.className = 'msg group-msg';
-            } else if (isPrivate) {
-                div.className = 'msg private-msg';
-            } else {
-                div.className = 'msg';
-            }
-
-            const contentHtml = (m.type === 'audio' && m.audioData)
-                ? `<audio controls src="${m.audioData}"></audio>`
-                : `<div class="text">${m.text || ''}</div>`;
-
-            div.innerHTML = `
-                <div class="sender">${label}${tagHtml}</div>
-                ${contentHtml}
+            bubble.innerHTML = `
+                <div class="msg-sender">${escapeHtml(m.sender || "User")}</div>
+                ${bodyContent}
+                <span class="msg-time-corner">${escapeHtml(timeOnly)}</span>
             `;
-            msgBox.appendChild(div);
+            box.appendChild(bubble);
         });
 
-        msgBox.scrollTop = msgBox.scrollHeight;
-    }
+        box.scrollTop = box.scrollHeight;
+    };
 
-    onValue(chatRef, (snapshot) => {
-        latestChatSnapshot = snapshot;
-        renderMessagesFromSnapshot(snapshot);
+    onValue(chatsRef, snap => {
+        allMessages = [];
+        let maxTime = Number(localStorage.getItem("last_msg_time") || "0");
+        if (snap.exists()) {
+            snap.forEach(child => {
+                const val = child.val();
+                allMessages.push(val);
+                const t = Number(val.time || 0);
+                if (t > maxTime) maxTime = t;
+            });
+        }
+        allMessages.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
+        if (maxTime > 0) localStorage.setItem("last_msg_time", String(maxTime));
+        renderMessages();
     });
+
+    onValue(friendsRef, snap => {
+        friendsMap = {};
+        if (snap.exists()) {
+            snap.forEach(child => {
+                friendsMap[child.key] = child.val();
+            });
+        }
+        renderRoomPills();
+    });
+
+    onValue(groupsRef, snap => {
+        groupsList = [];
+        if (snap.exists()) {
+            snap.forEach(child => groupsList.push(child.val()));
+        }
+        renderRoomPills();
+    });
+
+    onValue(blockedRef, snap => {
+        blockedSet = new Set();
+        if (snap.exists()) {
+            snap.forEach(child => {
+                const v = child.val() || {};
+                const p = String(v.phone || child.key || "").replace(/[\s-]/g, "");
+                if (p) blockedSet.add(p);
+            });
+        }
+    });
+
+    syncUserHeader();
+    renderRoomPills();
 </script>
 
 </body>
