@@ -33,8 +33,17 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermission()
         requestBatteryOptimizationExemption()
         scheduleMessageCheckAlarm(this)
+        startChatMonitorService()
 
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private fun startChatMonitorService() {
+        try {
+            val serviceIntent = Intent(this, ChatMonitorService::class.java)
+            ContextCompat.startForegroundService(this, serviceIntent)
+        } catch (_: Exception) {
+        }
     }
 
     private fun requestNotificationPermission() {
@@ -50,6 +59,17 @@ class MainActivity : AppCompatActivity() {
                     1001
                 )
             }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1001) {
+            startChatMonitorService()
         }
     }
 
