@@ -279,6 +279,15 @@
             font-size: 14px;
             color: #2b070e;
         }
+        .msg-time {
+            margin-top: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #7d192b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
         .msg audio {
             width: 210px;
             max-width: 100%;
@@ -599,6 +608,24 @@
             .replace(/>/g, "&gt;");
     }
 
+    function formatMsgDateTime(timestamp) {
+        const num = Number(timestamp);
+        if (!num || Number.isNaN(num)) return "তারিখ ও সময় নেই";
+        const dateObj = new Date(num);
+        if (Number.isNaN(dateObj.getTime())) return "তারিখ ও সময় নেই";
+        const datePart = dateObj.toLocaleDateString("bn-BD", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+        const timePart = dateObj.toLocaleTimeString("bn-BD", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        });
+        return `📅 ${datePart} • 🕒 ${timePart}`;
+    }
+
     function renderTargetBanner() {
         const bar = document.getElementById('chatTargetBar');
         const textEl = document.getElementById('chatTargetText');
@@ -619,15 +646,15 @@
     }
 
     window.startDirectChat = function(name, phone, userId) {
-        const uid = userId || buildUserIdFromPhone(phone);
-        const cleanPhone = String(phone || "").trim();
+        const cleanPhone = String(phone || "").replace(/[\s-]/g, "").trim();
+        const uid = (userId || buildUserIdFromPhone(cleanPhone)).replace(/[()]/g, "").trim().toUpperCase();
         const label = uid ? `${name} (${uid})` : (cleanPhone ? `${name} (${cleanPhone})` : name);
 
         selectedTarget = {
             name: name || 'Friend',
             phone: cleanPhone,
             userId: uid,
-            toKey: cleanPhone || uid || name,
+            toKey: uid || cleanPhone || name,
             label: label
         };
 
@@ -734,13 +761,17 @@
         const text = document.getElementById('msgInput').value.trim();
         if (!text) return;
 
+        const targetUid = selectedTarget ? (selectedTarget.userId || buildUserIdFromPhone(selectedTarget.phone)) : '';
+        const targetPhone = selectedTarget ? selectedTarget.phone : '';
+
         const payload = {
             type: 'text',
             sender: sender,
-            to: selectedTarget ? selectedTarget.toKey : 'all',
+            to: selectedTarget ? (targetUid || targetPhone || selectedTarget.toKey) : 'all',
             toLabel: selectedTarget ? selectedTarget.label : 'Everyone',
-            targetPhone: selectedTarget ? selectedTarget.phone : '',
-            targetUserId: selectedTarget ? selectedTarget.userId : '',
+            targetPhone: targetPhone,
+            targetUserId: targetUid,
+            chatType: selectedTarget ? 'private' : 'public',
             text: text,
             isAdmin: true,
             time: Date.now()
@@ -779,6 +810,8 @@
                 ? `<audio controls src="${escapeAttr(m.audioData)}"></audio>`
                 : `<div class="text">${escapeAttr(m.text || '')}</div>`;
 
+            const dateTimeText = formatMsgDateTime(m.time || m.timestamp);
+
             const replyName = m.isAdmin ? (m.toLabel || baseName) : baseName;
             const replyPhone = m.isAdmin ? (m.targetPhone || '') : (m.phone || '');
             const replyUid = m.isAdmin ? (m.targetUserId || '') : uid;
@@ -795,6 +828,7 @@
                 <div class="msg-body">
                     <div class="sender">${escapeAttr(displaySender)}${modeBadge}</div>
                     ${contentHtml}
+                    <div class="msg-time">${escapeAttr(dateTimeText)}</div>
                 </div>
                 <button class="del-msg-btn" title="মেসেজ মুছুন" onclick="event.stopPropagation(); deleteSingleMsg('${escapeAttr(key)}')">&times;</button>
             `;
