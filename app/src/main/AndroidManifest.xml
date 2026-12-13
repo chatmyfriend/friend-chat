@@ -6,9 +6,15 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- নোটিফিকেশন, সাউন্ড ও ব্যাকগ্রাউন্ড চেকের পারমিশন -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:allowBackup="true"
@@ -18,14 +24,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
         android:usesCleartextTraffic="true">
-
-        <!-- ডিফল্ট নোটিফিকেশন চ্যানেল ও আইকন -->
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="friend_chat_channel" />
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_launcher_round" />
 
         <activity
             android:name=".MainActivity"
@@ -38,14 +36,21 @@
             </intent-filter>
         </activity>
 
-        <!-- অ্যাপ বন্ধ থাকলে এই সার্ভিসটি নোটিফিকেশন ও সাউন্ড চালু করবে -->
-        <service
-            android:name=".MyFirebaseMessagingService"
-            android:exported="false">
+        <!-- মেসেজ চেক করার রিসিভার (এটি মিসিং ছিল) -->
+        <receiver
+            android:name=".MessageCheckReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- ফোন রিস্টার্ট হওয়ার পরও অ্যালার্ম চালু রাখার জন্য -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
             <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
-        </service>
+        </receiver>
 
     </application>
 
