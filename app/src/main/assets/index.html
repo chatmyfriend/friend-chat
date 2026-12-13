@@ -7,36 +7,36 @@
     <title>Friend Login, Registration & Chat</title>
     <style>
         :root {
-            --bg-page: #dce8e1;
-            --bg-surface: #ffffff;
-            --bg-soft: #f4f7fa;
-            --bg-subtle: #e9eff5;
+            --bg-page: #f5dce2;
+            --bg-surface: linear-gradient(180deg, #fff6f8 0%, #fce4ea 55%, #f8d2dc 100%);
+            --bg-soft: linear-gradient(180deg, #fff9fa 0%, #fae1e7 100%);
+            --bg-subtle: linear-gradient(180deg, #fce4ea 0%, #f5c6d2 100%);
             --bg-chat-image: url("bg-forest.jpg");
             --chat-overlay: rgba(12, 42, 24, 0.24);
-            --text-main: #0f172a;
-            --text-muted: #475569;
-            --border-color: #cbd5e1;
-            --primary: #0f766e;
-            --primary-hover: #0d625b;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
+            --text-main: #2b070e;
+            --text-muted: #7d192b;
+            --border-color: #e3a6b4;
+            --primary: #881337;
+            --primary-hover: #6e0f20;
+            --accent: #9f1239;
+            --accent-hover: #881337;
             --danger: #dc2626;
-            --my-msg-bg: rgba(220, 252, 231, 0.96);
-            --my-msg-border: #16a34a;
-            --other-msg-bg: rgba(255, 255, 255, 0.95);
-            --admin-msg-bg: rgba(219, 234, 254, 0.96);
-            --priv-msg-bg: rgba(254, 243, 199, 0.96);
-            --priv-msg-border: #d97706;
-            --grp-msg-bg: rgba(237, 233, 254, 0.96);
-            --grp-msg-border: #7c3aed;
-            --notif-bg: #ecfdf5;
-            --notif-border: #10b981;
-            --notif-code-bg: #ffffff;
-            --notif-text: #064e3b;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+            --my-msg-bg: linear-gradient(180deg, #ffe4ec 0%, #fbc6d6 100%);
+            --my-msg-border: #be123c;
+            --other-msg-bg: linear-gradient(180deg, #fff9fa 0%, #fce2e8 100%);
+            --admin-msg-bg: linear-gradient(180deg, #ffeef2 0%, #fad0da 100%);
+            --priv-msg-bg: linear-gradient(180deg, #fff0f3 0%, #fecdd6 100%);
+            --priv-msg-border: #db2777;
+            --grp-msg-bg: linear-gradient(180deg, #fdf2f8 0%, #fbcfe8 100%);
+            --grp-msg-border: #9d174d;
+            --notif-bg: linear-gradient(180deg, #fff5f7 0%, #fad4de 100%);
+            --notif-border: #e11d48;
+            --notif-code-bg: linear-gradient(180deg, #fff9fa 0%, #fde6ec 100%);
+            --notif-text: #5c0c1a;
+            --shadow: 0 8px 24px rgba(74, 10, 22, 0.16);
 
-            --zone1-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(245, 243, 255, 0.95) 55%, rgba(236, 253, 245, 0.96) 100%);
-            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(79, 70, 229, 0.08);
+            --zone1-bg: linear-gradient(180deg, #fff7f9 0%, #fce2e8 55%, #f7cdd8 100%);
+            --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(136, 19, 55, 0.1);
 
             --zone2-header: linear-gradient(135deg, #0f172a 0%, #311042 36%, #5b21b6 70%, #0d9488 100%);
             --zone2-shine: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -2px 0 rgba(15, 10, 35, 0.55), 0 4px 14px rgba(49, 16, 66, 0.35);
@@ -44,34 +44,34 @@
 
         body.dark-theme {
             --bg-page: #090d16;
-            --bg-surface: #111827;
-            --bg-soft: #1b2436;
-            --bg-subtle: #1f293d;
+            --bg-surface: linear-gradient(180deg, #1a0b12 0%, #111827 100%);
+            --bg-soft: linear-gradient(180deg, #26101a 0%, #1b2436 100%);
+            --bg-subtle: linear-gradient(180deg, #311321 0%, #1f293d 100%);
             --bg-chat-image: url("bg-forest.jpg");
             --chat-overlay: rgba(5, 14, 9, 0.54);
             --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border-color: #2c3a52;
-            --primary: #14b8a6;
-            --primary-hover: #0d9488;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
+            --text-muted: #fda4af;
+            --border-color: #4c1d2e;
+            --primary: #fb7185;
+            --primary-hover: #f43f5e;
+            --accent: #f472b6;
+            --accent-hover: #ec4899;
             --danger: #ef4444;
-            --my-msg-bg: rgba(19, 56, 41, 0.95);
+            --my-msg-bg: linear-gradient(180deg, #3b0d1e 0%, #133829 100%);
             --my-msg-border: #22c55e;
-            --other-msg-bg: rgba(17, 24, 39, 0.94);
-            --admin-msg-bg: rgba(23, 42, 77, 0.95);
-            --priv-msg-bg: rgba(59, 43, 16, 0.95);
+            --other-msg-bg: linear-gradient(180deg, #2a101b 0%, #111827 100%);
+            --admin-msg-bg: linear-gradient(180deg, #331324 0%, #172a4d 100%);
+            --priv-msg-bg: linear-gradient(180deg, #3b1424 0%, #2b1a14 100%);
             --priv-msg-border: #f59e0b;
-            --grp-msg-bg: rgba(46, 28, 84, 0.95);
-            --grp-msg-border: #a78bfa;
-            --notif-bg: #0f2922;
-            --notif-border: #14b8a6;
+            --grp-msg-bg: linear-gradient(180deg, #3a1229 0%, #25163d 100%);
+            --grp-msg-border: #f472b6;
+            --notif-bg: linear-gradient(180deg, #2b0d19 0%, #0f2922 100%);
+            --notif-border: #fb7185;
             --notif-code-bg: #111827;
-            --notif-text: #a7f3d0;
+            --notif-text: #fecdd3;
             --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 
-            --zone1-bg: linear-gradient(180deg, rgba(24, 32, 48, 0.97) 0%, rgba(28, 25, 52, 0.95) 55%, rgba(15, 35, 34, 0.97) 100%);
+            --zone1-bg: linear-gradient(180deg, #2b0f1b 0%, #1c1124 55%, #121d26 100%);
             --zone1-shine: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.4);
 
             --zone2-header: linear-gradient(135deg, #090d16 0%, #2e1065 38%, #4c1d95 72%, #0f766e 100%);
@@ -91,7 +91,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-page);
+            background: var(--bg-page);
             color: var(--text-main);
             padding: 8px;
             height: 100dvh;
@@ -144,6 +144,60 @@
             height: 48%;
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.01));
             pointer-events: none;
+        }
+
+        .header-default,
+        .header-selection {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-selection {
+            display: none;
+        }
+
+        .header.selection-mode .header-default {
+            display: none;
+        }
+
+        .header.selection-mode .header-selection {
+            display: flex;
+        }
+
+        .sel-count-text {
+            font-size: 13px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .sel-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-delete-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 60%, #991b1b 100%);
+            color: #ffffff;
+            border: 1px solid rgba(254, 202, 202, 0.75);
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #7f1d1d;
+        }
+
+        .top-delete-icon-btn:active {
+            transform: translateY(1.5px);
         }
 
         .user-profile-box {
@@ -279,22 +333,22 @@
         }
 
         .theme-pill-btn {
-            background: linear-gradient(180deg, #ffffff 0%, #dcfce7 100%);
-            color: #064e3b;
-            border: 1px solid #86efac;
+            background: linear-gradient(180deg, #fff5f7 0%, #fbcfe8 100%);
+            color: #5c0c1a;
+            border: 1px solid #f472b6;
             border-radius: 999px;
             padding: 5px 12px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #15803d;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #9d174d;
         }
 
         body.dark-theme .theme-pill-btn {
-            background: linear-gradient(180deg, #1f293d 0%, #111827 100%);
-            color: #a7f3d0;
-            border-color: #0d9488;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 0 #042f2e;
+            background: linear-gradient(180deg, #331324 0%, #111827 100%);
+            color: #fbcfe8;
+            border-color: #db2777;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 0 #500724;
         }
 
         .blocked-screen {
@@ -353,9 +407,9 @@
         }
 
         .auth-tab.active {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
+            background: linear-gradient(180deg, #f472b6 0%, #9d174d 100%);
             color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #115e59;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #5c0c1a;
         }
 
         .login-card-panel h3 {
@@ -465,7 +519,7 @@
             border-radius: 12px;
             padding: 11px 12px;
             margin-top: 12px;
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14);
+            box-shadow: 0 4px 12px rgba(136, 19, 55, 0.14);
         }
 
         .code-notif-top {
@@ -508,15 +562,15 @@
         }
 
         .code-action-btn {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%);
+            background: linear-gradient(180deg, #f472b6 0%, #9d174d 100%);
             color: #ffffff;
-            border: 1px solid #99f6e4;
+            border: 1px solid #fbcfe8;
             border-radius: 8px;
             padding: 7px 11px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #115e59;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 #5c0c1a;
         }
 
         .chat-screen {
@@ -533,7 +587,7 @@
             gap: 5px;
             padding: 6px 8px;
             background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+            border-bottom: 1px solid rgba(157, 23, 77, 0.22);
             align-items: center;
             flex-shrink: 0;
             z-index: 2;
@@ -543,19 +597,19 @@
         .search-bar input {
             flex: 1;
             padding: 5px 9px;
-            border: 1px solid rgba(99, 102, 241, 0.35);
+            border: 1px solid #e295ab;
             border-radius: 8px;
             font-size: 12px;
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-            color: #0f172a;
+            background: linear-gradient(180deg, #fff9fa 0%, #fce2e8 100%);
+            color: #36040d;
             min-width: 0;
-            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+            box-shadow: inset 0 1px 3px rgba(92, 12, 26, 0.08);
         }
 
         body.dark-theme .search-bar input {
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            background: linear-gradient(180deg, #2b101b 0%, #111827 100%);
             color: #f1f5f9;
-            border-color: rgba(139, 92, 246, 0.4);
+            border-color: rgba(244, 114, 182, 0.4);
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
         }
 
@@ -591,16 +645,16 @@
         }
 
         .clear-search-btn {
-            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-            color: #334155;
-            border: 1px solid #cbd5e1;
-            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #94a3b8;
+            background: linear-gradient(180deg, #fff5f7 0%, #f7c5d2 100%);
+            color: #5c0c1a;
+            border: 1px solid #e295ab;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #9d174d;
         }
 
         body.dark-theme .clear-search-btn {
-            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-            color: #e2e8f0;
-            border-color: #475569;
+            background: linear-gradient(180deg, #331324 0%, #1e293b 100%);
+            color: #fbcfe8;
+            border-color: #6b213a;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 0 #020617;
         }
 
@@ -608,7 +662,7 @@
             display: flex;
             overflow-x: auto;
             background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(124, 58, 237, 0.18);
+            border-bottom: 1px solid rgba(157, 23, 77, 0.2);
             padding: 5px 8px;
             gap: 5px;
             scrollbar-width: none;
@@ -621,9 +675,9 @@
         }
 
         .win-tab {
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-            color: #1e293b;
-            border: 1px solid #cbd5e1;
+            background: linear-gradient(180deg, #fff7f9 0%, #fad2dc 100%);
+            color: #5c0c1a;
+            border: 1px solid #e59eb2;
             border-radius: 14px;
             padding: 4px 10px;
             font-size: 11px;
@@ -633,15 +687,15 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            box-shadow: inset 0 1px 0 #ffffff, 0 1.5px 0 #94a3b8;
+            box-shadow: inset 0 1px 0 #ffffff, 0 1.5px 0 #b85d75;
             transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
 
         .win-tab.admin-tab {
-            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-            color: #1e40af;
-            border-color: #93c5fd;
-            box-shadow: inset 0 1px 0 #ffffff, 0 1.5px 0 #2563eb;
+            background: linear-gradient(180deg, #ffeef2 0%, #fbcfe8 100%);
+            color: #881337;
+            border-color: #f472b6;
+            box-shadow: inset 0 1px 0 #ffffff, 0 1.5px 0 #be185d;
         }
 
         .win-tab.group-tab {
@@ -663,10 +717,10 @@
         }
 
         .win-tab.active {
-            background: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
+            background: linear-gradient(135deg, #be185d 0%, #881337 100%);
             color: #ffffff;
-            border-color: #99f6e4;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #1e3a8a;
+            border-color: #fbcfe8;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #4c0519;
             text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
         }
 
@@ -678,16 +732,16 @@
         }
 
         body.dark-theme .win-tab {
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-            color: #e2e8f0;
-            border-color: #334155;
+            background: linear-gradient(180deg, #2b101b 0%, #0f172a 100%);
+            color: #fbcfe8;
+            border-color: #5c1d33;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1.5px 0 #020617;
         }
 
         body.dark-theme .win-tab.admin-tab {
-            background: linear-gradient(180deg, #172554 0%, #0f172a 100%);
-            color: #bfdbfe;
-            border-color: #3b82f6;
+            background: linear-gradient(180deg, #3b1024 0%, #0f172a 100%);
+            color: #f9a8d4;
+            border-color: #db2777;
         }
 
         body.dark-theme .win-tab.group-tab {
@@ -705,9 +759,9 @@
         }
 
         body.dark-theme .win-tab.active {
-            background: linear-gradient(135deg, #14b8a6 0%, #2563eb 100%);
+            background: linear-gradient(135deg, #db2777 0%, #9d174d 100%);
             color: #ffffff;
-            border-color: #99f6e4;
+            border-color: #fbcfe8;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #020617;
         }
 
@@ -746,7 +800,7 @@
 
         .active-window-banner {
             background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(124, 58, 237, 0.18);
+            border-bottom: 1px solid rgba(157, 23, 77, 0.2);
             padding: 5px 10px;
             font-size: 11.5px;
             color: var(--text-main);
@@ -796,9 +850,9 @@
         }
 
         .status-pill-offline {
-            background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
-            color: #475569;
-            border: 1px solid #94a3b8;
+            background: linear-gradient(180deg, #ffeef2 0%, #fbcfe8 100%);
+            color: #6e0f20;
+            border: 1px solid #e59eb2;
             padding: 1.5px 7px;
             border-radius: 9px;
             font-size: 10px;
@@ -818,9 +872,9 @@
         }
 
         .grp-mode-tag {
-            background: linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 100%);
-            color: #5b21b6;
-            border: 1px solid #8b5cf6;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fbcfe8 100%);
+            color: #881337;
+            border: 1px solid #f472b6;
             padding: 1.5px 8px;
             border-radius: 9px;
             font-size: 10px;
@@ -829,9 +883,9 @@
         }
 
         .pub-mode-tag {
-            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
-            color: #065f46;
-            border: 1px solid #34d399;
+            background: linear-gradient(180deg, #fff5f7 0%, #fbcfe8 100%);
+            color: #6e0f20;
+            border: 1px solid #f472b6;
             padding: 1.5px 8px;
             border-radius: 9px;
             font-size: 10px;
@@ -843,7 +897,7 @@
             display: none;
             padding: 6px 8px;
             background: var(--zone1-bg);
-            border-bottom: 1px solid rgba(124, 58, 237, 0.25);
+            border-bottom: 1px solid rgba(157, 23, 77, 0.25);
             flex-shrink: 0;
             z-index: 2;
         }
@@ -875,9 +929,9 @@
         }
 
         .join-req-btn:disabled {
-            background: #cbd5e1;
-            border-color: #94a3b8;
-            color: #334155;
+            background: #e2b8c4;
+            border-color: #c98b9c;
+            color: #5c0c1a;
             box-shadow: none;
             cursor: default;
         }
@@ -933,15 +987,15 @@
             font-weight: 700;
             padding: 1.5px 6px;
             border-radius: 6px;
-            background: #ede9fe;
-            color: #5b21b6;
-            border: 1px solid #c4b5fd;
+            background: #fce7f3;
+            color: #881337;
+            border: 1px solid #f472b6;
         }
 
         body.dark-theme .member-role-badge {
-            background: #2e1065;
-            color: #ddd6fe;
-            border-color: #7c3aed;
+            background: #3b1024;
+            color: #fbcfe8;
+            border-color: #db2777;
         }
 
         .pending-btns {
@@ -1010,8 +1064,9 @@
 
         .date-divider {
             align-self: center;
-            background: rgba(15, 23, 42, 0.72);
+            background: linear-gradient(135deg, rgba(136, 19, 55, 0.88) 0%, rgba(190, 24, 93, 0.88) 100%);
             color: #ffffff;
+            border: 1px solid rgba(251, 207, 232, 0.5);
             font-size: 11px;
             font-weight: 700;
             padding: 3px 11px;
@@ -1031,7 +1086,8 @@
         .empty-chat-note {
             text-align: center;
             color: #ffffff;
-            background: rgba(15, 23, 42, 0.65);
+            background: linear-gradient(135deg, rgba(136, 19, 55, 0.82) 0%, rgba(190, 24, 93, 0.82) 100%);
+            border: 1px solid rgba(251, 207, 232, 0.45);
             padding: 8px 12px;
             border-radius: 10px;
             font-size: 13px;
@@ -1043,10 +1099,10 @@
             padding: 10px 12px;
             border-radius: 12px;
             max-width: 78%;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+            box-shadow: 0 2px 6px rgba(74, 10, 22, 0.18);
             word-wrap: break-word;
             align-self: flex-start;
-            border-left: 3px solid #64748b;
+            border-left: 3px solid #be185d;
             flex-shrink: 0;
         }
 
@@ -1055,6 +1111,15 @@
             background: var(--my-msg-bg);
             border-left: none;
             border-right: 3px solid var(--my-msg-border);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .msg.my-msg.selected-msg {
+            outline: 2.5px solid #ef4444;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
         }
 
         .msg.admin-msg {
@@ -1088,7 +1153,7 @@
         .dm-pill {
             display: inline-block;
             background: var(--priv-msg-bg);
-            color: #d97706;
+            color: #be123c;
             border: 1px solid var(--priv-msg-border);
             font-size: 10px;
             padding: 1px 6px;
@@ -1140,7 +1205,7 @@
             display: flex;
             padding: 8px 10px;
             background: var(--zone1-bg);
-            border-top: 1px solid rgba(124, 58, 237, 0.2);
+            border-top: 1px solid rgba(157, 23, 77, 0.22);
             gap: 6px;
             align-items: center;
             flex-shrink: 0;
@@ -1151,19 +1216,19 @@
         .input-area input {
             flex: 1;
             padding: 8px 10px;
-            border: 1px solid rgba(99, 102, 241, 0.35);
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-            color: #0f172a;
+            border: 1px solid #e295ab;
+            background: linear-gradient(180deg, #fff9fa 0%, #fce2e8 100%);
+            color: #36040d;
             border-radius: 9px;
             font-size: 13px;
             min-width: 0;
-            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+            box-shadow: inset 0 1px 3px rgba(92, 12, 26, 0.08);
         }
 
         body.dark-theme .input-area input {
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            background: linear-gradient(180deg, #2b101b 0%, #111827 100%);
             color: #f1f5f9;
-            border-color: rgba(139, 92, 246, 0.4);
+            border-color: rgba(244, 114, 182, 0.4);
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
         }
 
@@ -1347,19 +1412,38 @@
     </div>
 
     <div id="chatScreen" class="chat-screen">
-        <div class="header">
-            <div class="user-profile-box">
-                <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
-                <button type="button" id="userAvatarBtn" class="user-avatar-slot" title="Set Avatar (Max 160x160)" onclick="triggerAvatarUpload()">+</button>
-                <div class="user-meta-stack">
-                    <span id="welcomeUser" class="user-name-line">Live Chat</span>
-                    <span id="welcomeUserId" class="user-id-line">ID-0000</span>
+        <div id="mainChatHeader" class="header">
+            <div class="header-default">
+                <div class="user-profile-box">
+                    <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
+                    <button type="button" id="userAvatarBtn" class="user-avatar-slot" title="Set Avatar (Max 160x160)" onclick="triggerAvatarUpload()">+</button>
+                    <div class="user-meta-stack">
+                        <span id="welcomeUser" class="user-name-line">Live Chat</span>
+                        <span id="welcomeUserId" class="user-id-line">ID-0000</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="themeBtn" class="icon-btn" onclick="toggleAppTheme()" title="Toggle Theme">🌙</button>
+                    <button id="soundBtn" class="icon-btn" onclick="toggleSoundMute()" title="Mute / Unmute">🔔</button>
+                    <button class="logout-btn" onclick="handleLogout()">Logout</button>
                 </div>
             </div>
-            <div class="header-actions">
-                <button id="themeBtn" class="icon-btn" onclick="toggleAppTheme()" title="Toggle Theme">🌙</button>
-                <button id="soundBtn" class="icon-btn" onclick="toggleSoundMute()" title="Mute / Unmute">🔔</button>
-                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+
+            <div class="header-selection">
+                <span id="selectedMsgCount" class="sel-count-text">1 selected</span>
+                <div class="sel-actions-group">
+                    <button type="button" class="top-delete-icon-btn" onclick="deleteSelectedOwnMessages()" title="Remove selected message from your view">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                        </svg>
+                        <span>Delete</span>
+                    </button>
+                    <button type="button" class="icon-btn" onclick="clearSelectedOwnMessages()">Cancel</button>
+                </div>
             </div>
         </div>
 
@@ -1462,6 +1546,7 @@
     const MAX_VOICE_BYTES = 1200000;
     const MAX_AVATAR_DIMENSION = 160;
     const MAX_AVATAR_DATA_CHARS = 350000;
+    const LONG_PRESS_MS = 500;
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -1490,6 +1575,9 @@
     const joinRequestsMap = new Map();
     const unreadMap = new Map();
     let latestChatSnapshot = null;
+
+    const selectedOwnMsgKeys = new Set();
+    let visibleMsgDataByKey = new Map();
 
     let isInitialLoad = true;
     const seenMessageKeys = new Set();
@@ -1571,6 +1659,129 @@
 
     function stripIdBrackets(rawId) {
         return String(rawId || "").replace(/[()]/g, "").trim().toUpperCase();
+    }
+
+    function updateSelectionHeaderUI() {
+        const header = document.getElementById("mainChatHeader");
+        const countEl = document.getElementById("selectedMsgCount");
+        const count = selectedOwnMsgKeys.size;
+        if (header) {
+            header.classList.toggle("selection-mode", count > 0);
+        }
+        if (countEl) {
+            countEl.textContent = `${count} selected`;
+        }
+    }
+
+    function syncOwnSelectionClasses() {
+        document.querySelectorAll(".msg.my-msg[data-msg-key]").forEach((card) => {
+            const key = card.getAttribute("data-msg-key");
+            card.classList.toggle("selected-msg", selectedOwnMsgKeys.has(key));
+        });
+        updateSelectionHeaderUI();
+    }
+
+    function toggleOwnMsgSelection(key, forceState) {
+        const entry = visibleMsgDataByKey.get(key);
+        if (!entry || !entry.isMine) return;
+
+        const next = typeof forceState === "boolean" ? forceState : !selectedOwnMsgKeys.has(key);
+        if (next) {
+            selectedOwnMsgKeys.add(key);
+        } else {
+            selectedOwnMsgKeys.delete(key);
+        }
+        syncOwnSelectionClasses();
+    }
+
+    window.clearSelectedOwnMessages = function() {
+        selectedOwnMsgKeys.clear();
+        syncOwnSelectionClasses();
+    };
+
+    window.deleteSelectedOwnMessages = async function() {
+        const keysToHide = Array.from(selectedOwnMsgKeys).filter((k) => {
+            const item = visibleMsgDataByKey.get(k);
+            return item && item.isMine;
+        });
+        if (!keysToHide.length) return;
+        if (!confirm(`Remove ${keysToHide.length} selected message(s) from your chat view?`)) return;
+
+        try {
+            await Promise.all(
+                keysToHide.map((k) => set(ref(db, `chats/${k}/deletedBySender`), true))
+            );
+            keysToHide.forEach((k) => selectedOwnMsgKeys.delete(k));
+            updateSelectionHeaderUI();
+            if (latestChatSnapshot) {
+                renderMessagesFromSnapshot(latestChatSnapshot);
+            }
+        } catch (err) {
+            alert("Failed to remove message: " + err.message);
+        }
+    };
+
+    function bindOwnLongPress(card, key) {
+        let timer = null;
+        let triggered = false;
+        let startX = 0;
+        let startY = 0;
+
+        const clearPressTimer = () => {
+            if (timer) {
+                clearTimeout(timer);
+                timer = null;
+            }
+        };
+
+        card.addEventListener("touchstart", (e) => {
+            if (e.target && e.target.tagName === "AUDIO") return;
+            if (!e.touches || !e.touches.length) return;
+            triggered = false;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            clearPressTimer();
+            timer = setTimeout(() => {
+                triggered = true;
+                toggleOwnMsgSelection(key, true);
+                if (navigator.vibrate) navigator.vibrate(25);
+            }, LONG_PRESS_MS);
+        }, { passive: true });
+
+        card.addEventListener("touchmove", (e) => {
+            if (!timer || !e.touches || !e.touches.length) return;
+            const dx = Math.abs(e.touches[0].clientX - startX);
+            const dy = Math.abs(e.touches[0].clientY - startY);
+            if (dx > 10 || dy > 10) clearPressTimer();
+        }, { passive: true });
+
+        card.addEventListener("touchend", clearPressTimer);
+        card.addEventListener("touchcancel", clearPressTimer);
+
+        card.addEventListener("mousedown", (e) => {
+            if (e.target && e.target.tagName === "AUDIO") return;
+            if (e.button !== 0) return;
+            triggered = false;
+            clearPressTimer();
+            timer = setTimeout(() => {
+                triggered = true;
+                toggleOwnMsgSelection(key, true);
+            }, LONG_PRESS_MS);
+        });
+
+        card.addEventListener("mouseup", clearPressTimer);
+        card.addEventListener("mouseleave", clearPressTimer);
+
+        card.addEventListener("click", (e) => {
+            if (e.target && e.target.tagName === "AUDIO") return;
+            if (triggered) {
+                triggered = false;
+                return;
+            }
+            if (selectedOwnMsgKeys.size > 0) {
+                toggleOwnMsgSelection(key);
+            }
+        });
     }
 
     function renderUserAvatarUI(avatarSrc, fallbackName) {
@@ -2353,6 +2564,8 @@
 
     window.openChatWindow = function(winId) {
         activeWindow = winId;
+        selectedOwnMsgKeys.clear();
+        updateSelectionHeaderUI();
         closeMemberListWindow();
         if (winId === "all" || winId === "ADMIN_DIRECT" || !privateGroupsMap.has(winId) || isUserAllowedInGroup(privateGroupsMap.get(winId))) {
             unreadMap.set(winId, 0);
@@ -2787,6 +3000,7 @@
 
     setupAdminMailLink("", "");
     updateSoundButtonUI();
+    updateSelectionHeaderUI();
 
     const savedRaw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
     if (savedRaw) {
@@ -2974,6 +3188,8 @@
         setupAdminMailLink(cleanUid, phone);
         knownUsersMap.delete(cleanUid);
         activeWindow = "all";
+        selectedOwnMsgKeys.clear();
+        updateSelectionHeaderUI();
         updateWindowBanner();
         renderGroupActionBar();
         renderWindowTabs();
@@ -3005,6 +3221,8 @@
         currentAvatarData = "";
         generatedCode = "";
         activeWindow = "all";
+        selectedOwnMsgKeys.clear();
+        updateSelectionHeaderUI();
         unreadMap.clear();
         dismissCodeNotif();
         closePrivateGroupModal();
@@ -3087,6 +3305,7 @@
             chatType: target.chatType,
             text: text,
             isAdmin: false,
+            deletedBySender: false,
             time: Date.now()
         }).then(() => {
             document.getElementById('msgInput').value = '';
@@ -3165,6 +3384,7 @@
                             toLabel: target.toLabel,
                             chatType: target.chatType,
                             isAdmin: false,
+                            deletedBySender: false,
                             time: Date.now()
                         }).then(() => {
                             statusEl.textContent = "";
@@ -3211,14 +3431,18 @@
 
         const msgBox = document.getElementById('messages');
         msgBox.innerHTML = "";
+        visibleMsgDataByKey = new Map();
 
         if (activeWindow !== "all" && activeWindow !== "ADMIN_DIRECT" && privateGroupsMap.has(activeWindow) && !isUserAllowedInGroup(privateGroupsMap.get(activeWindow))) {
             msgBox.innerHTML = "<p class='empty-chat-note'>Click Join Group and wait for admin approval to view and send messages here.</p>";
+            updateSelectionHeaderUI();
             isInitialLoad = false;
             return;
         }
 
         if (!snapshot.exists()) {
+            selectedOwnMsgKeys.clear();
+            updateSelectionHeaderUI();
             msgBox.innerHTML = "<p class='empty-chat-note'>No messages yet.</p>";
             isInitialLoad = false;
             return;
@@ -3230,7 +3454,7 @@
 
         snapshot.forEach((child) => {
             const key = child.key;
-            const m = child.val();
+            const m = child.val() || {};
 
             if (!m.isAdmin) {
                 const uid = stripIdBrackets(m.userId || (m.phone ? generateUserId(m.phone) : ""));
@@ -3241,9 +3465,14 @@
             const partnerId = getMessagePartnerId(m);
             if (!partnerId) return;
 
+            const isMineMsg = isMessageFromMe(m);
+            if (isMineMsg && m.deletedBySender === true) {
+                return;
+            }
+
             if (!seenMessageKeys.has(key)) {
                 seenMessageKeys.add(key);
-                if (!isInitialLoad && !isMessageFromMe(m)) {
+                if (!isInitialLoad && !isMineMsg) {
                     shouldPlaySound = true;
                 }
             }
@@ -3251,7 +3480,7 @@
             windowCounts.set(partnerId, (windowCounts.get(partnerId) || 0) + 1);
 
             if (partnerId === activeWindow) {
-                visibleMessages.push(m);
+                visibleMessages.push({ key, m, isMineMsg });
             }
         });
 
@@ -3273,6 +3502,8 @@
         renderWindowTabs();
 
         if (visibleMessages.length === 0) {
+            selectedOwnMsgKeys.clear();
+            updateSelectionHeaderUI();
             let emptyText = "No messages in this window yet.";
             if (activeWindow === "all") {
                 emptyText = "No messages in Public Group yet.";
@@ -3287,9 +3518,11 @@
             return;
         }
 
+        const activeVisibleKeys = new Set();
         let lastDateLabel = "";
 
-        visibleMessages.forEach((m) => {
+        visibleMessages.forEach(({ key, m, isMineMsg }) => {
+            activeVisibleKeys.add(key);
             const msgTs = m.time || m.timestamp || Date.now();
             const dateLabel = formatEnglishDate(msgTs);
             const timeLabel = formatEnglishTime(msgTs);
@@ -3302,7 +3535,11 @@
                 msgBox.appendChild(divider);
             }
 
-            const isMine = isMessageFromMe(m);
+            visibleMsgDataByKey.set(key, { m, isMine: isMineMsg });
+            if (!isMineMsg && selectedOwnMsgKeys.has(key)) {
+                selectedOwnMsgKeys.delete(key);
+            }
+
             const isGroup = Boolean(m.chatType === "group" || (m.to && privateGroupsMap.has(m.to)));
             const isPrivate = Boolean(!isGroup && m.to && m.to !== "all" && !m.isAdmin);
             const rawSenderLabel = m.isAdmin
@@ -3319,17 +3556,24 @@
                 tagHtml = `<span class="dm-pill">Private</span>`;
             }
 
+            const isSelected = isMineMsg && selectedOwnMsgKeys.has(key);
+
             const div = document.createElement('div');
             if (m.isAdmin) {
                 div.className = 'msg admin-msg';
-            } else if (isMine) {
-                div.className = 'msg my-msg';
+            } else if (isMineMsg) {
+                div.className = isSelected ? 'msg my-msg selected-msg' : 'msg my-msg';
             } else if (isGroup) {
                 div.className = 'msg group-msg';
             } else if (isPrivate) {
                 div.className = 'msg private-msg';
             } else {
                 div.className = 'msg';
+            }
+
+            if (isMineMsg) {
+                div.setAttribute("data-msg-key", key);
+                bindOwnLongPress(div, key);
             }
 
             const contentHtml = (m.type === 'audio' && m.audioData)
@@ -3345,6 +3589,13 @@
             `;
             msgBox.appendChild(div);
         });
+
+        Array.from(selectedOwnMsgKeys).forEach((k) => {
+            if (!activeVisibleKeys.has(k)) {
+                selectedOwnMsgKeys.delete(k);
+            }
+        });
+        updateSelectionHeaderUI();
 
         msgBox.scrollTop = msgBox.scrollHeight;
     }
