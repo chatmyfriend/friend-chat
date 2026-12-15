@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 class ChatMonitorService : Service() {
 
@@ -129,11 +130,68 @@ class ChatMonitorService : Service() {
         }
     }
 
+    private fun normalizePhone(raw: String?): String {
+        var clean = (raw ?: "").replace(Regex("[\\s-]"), "")
+        if (clean.startsWith("+88")) {
+            clean = clean.substring(3)
+        } else if (clean.startsWith("880") && clean.length == 13) {
+            clean = clean.substring(2)
+        }
+        return clean
+    }
+
+    private fun cleanId(raw: String?): String {
+        return (raw ?: "").replace("(", "").replace(")", "").trim().uppercase()
+    }
+
+    private fun isMemberOfGroup(
+        groupId: String,
+        myPhone: String,
+        myUid: String,
+        cache: MutableMap<String, Boolean>
+    ): Boolean {
+        cache[groupId]?.let { return it }
+        val encoded = URLEncoder.encode(groupId, "UTF-8")
+        val url = "https://my-chat-c6ec1-default-rtdb.asia-southeast1.firebasedatabase.app/privateGroups/$encoded.json"
+        val body = fetchJson(url)
+        var allowed = false
+        if (!body.isNullOrBlank() && body != "null") {
+            val grp = JSONObject(body)
+            val phones = grp.optJSONArray("phones")
+            if (phones != null && myPhone.isNotEmpty()) {
+                for (i in 0 until phones.length()) {
+                    if (normalizePhone(phones.optString(i)) == myPhone) {
+                        allowed = true
+                        break
+                    }
+                }
+            }
+            if (!allowed && myUid.isNotEmpty()) {
+                val members = grp.optJSONArray("members")
+                if (members != null) {
+                    for (i in 0 until members.length()) {
+                        if (cleanId(members.optString(i)) == myUid) {
+                            allowed = true
+                            break
+                        }
+                    }
+                }
+            }
+        }
+        cache[groupId] = allowed
+        return allowed
+    }
+
     private fun checkNewMessages() {
         val prefs = getSharedPreferences("chat_notify_prefs", Context.MODE_PRIVATE)
-        var lastSeenTime = prefs.getLong("last_msg_time", 0L)
-        val myPhone = prefs.getString("my_phone", "") ?: ""
+        val rawIdentity = (prefs.getString("my_phone", "") ?: "").trim()
+        if (rawIdentity.isEmpty()) return
 
+        val isAdminApp = rawIdentity == "ADMIN"
+        val myPhone = if (isAdminApp) "" else normalizePhone(rawIdentity)
+        val myUid = if (!isAdminApp && myPhone.length >= 4) "ID-${myPhone.takeLast(4)}" else ""
+
+        var lastSeenTime = prefs.getLong("last_msg_time", 0L)
         if (lastSeenTime == 0L) {
             lastSeenTime = System.currentTimeMillis()
             prefs.edit().putLong("last_msg_time", lastSeenTime).apply()
@@ -151,19 +209,62 @@ class ChatMonitorService : Service() {
         var newestTime = lastSeenTime
         var notifyTitle = ""
         var notifyText = ""
+        val groupCache = HashMap<String, Boolean>()
 
         val keys = root.keys()
         while (keys.hasNext()) {
             val key = keys.next()
             val item = root.optJSONObject(key) ?: continue
             val msgTime = item.optLong("time", 0L)
-            val senderPhone = item.optString("phone", "")
+            if (msgTime <= lastSeenTime) continue
+            if (item.optBoolean("deletedBySender", false)) continue
+
+            val msgIsAdmin = item.optBoolean("isAdmin", false)
+            val senderPhone = normalizePhone(item.optString("phone", ""))
+            val senderUid = cleanId(item.optString("userId", ""))
             val sender = item.optString("sender", "Friend")
             val type = item.optString("type", "text")
             val text = if (type == "audio") "🎤 ভয়েস মেসেজ" else item.optString("text", "")
 
-            val isFromOther = myPhone.isEmpty() || senderPhone != myPhone
-            if (msgTime > lastSeenTime && isFromOther) {
+            val isForMe: Boolean = if (isAdminApp) {
+                !msgIsAdmin
+            } else {
+                val iAmSender = !msgIsAdmin && (
+                    (myPhone.isNotEmpty() && senderPhone == myPhone) ||
+                    (myUid.isNotEmpty() && senderUid == myUid)
+                )
+                if (iAmSender) {
+                    false
+                } else {
+                    val toRaw = item.optString("to", "all").trim()
+                    val toCleanId = cleanId(toRaw)
+                    val chatType = item.optString("chatType", "")
+                    val targetPhone = normalizePhone(item.optString("targetPhone", ""))
+                    val targetUid = cleanId(item.optString("targetUserId", ""))
+
+                    when {
+                        toRaw.isEmpty() || toRaw.equals("all", ignoreCase = true) -> true
+                        toRaw == "ADMIN_DIRECT" || chatType == "admin_direct" -> false
+                        msgIsAdmin -> {
+                            when {
+                                targetPhone.isNotEmpty() -> targetPhone == myPhone
+                                targetUid.isNotEmpty() -> targetUid == myUid
+                                else -> normalizePhone(toRaw) == myPhone || toCleanId == myUid
+                            }
+                        }
+                        chatType == "group" -> isMemberOfGroup(toRaw, myPhone, myUid, groupCache)
+                        else -> {
+                            if (targetPhone.isNotEmpty()) {
+                                targetPhone == myPhone
+                            } else {
+                                toCleanId == myUid || normalizePhone(toRaw) == myPhone
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (isForMe) {
                 if (msgTime >= newestTime) {
                     newestTime = msgTime
                     notifyTitle = sender
