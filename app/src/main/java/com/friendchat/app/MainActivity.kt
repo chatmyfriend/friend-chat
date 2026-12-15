@@ -97,6 +97,12 @@ class MainActivity : AppCompatActivity() {
                 .putLong("last_msg_time", System.currentTimeMillis())
                 .apply()
         }
+
+        @JavascriptInterface
+        fun clearUserPhone() {
+            val prefs = context.getSharedPreferences("chat_notify_prefs", Context.MODE_PRIVATE)
+            prefs.edit().remove("my_phone").apply()
+        }
     }
 
     companion object {
