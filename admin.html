@@ -407,7 +407,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+  import { getDatabase, ref, push, onValue, remove, set, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
   const DEFAULT_ADMIN_PASSCODE = "123456";
   const PASSCODE_STORAGE_KEY = "admin_panel_passcode_v1";
@@ -670,17 +670,13 @@
         ? `Message ${selectedTarget.name} directly...`
         : "Message Public (Everyone)...";
     }
-    if (bannerEl) {
-      bannerEl.classList.toggle("direct-active", Boolean(selectedTarget));
-    }
+    if (bannerEl) bannerEl.classList.toggle("direct-active", Boolean(selectedTarget));
     if (labelEl) {
       labelEl.textContent = selectedTarget
         ? `Direct Chat: ${selectedTarget.label}`
         : "Sending to: Public (Everyone)";
     }
-    if (resetBtn) {
-      resetBtn.style.display = selectedTarget ? "inline-block" : "none";
-    }
+    if (resetBtn) resetBtn.style.display = selectedTarget ? "inline-block" : "none";
   }
 
   window.clearDirectChatTarget = function() {
@@ -904,8 +900,8 @@
     if (!name || !phone) { alert("Please enter name and mobile number!"); return; }
 
     const uid = buildUserIdFromPhone(phone);
-    set(ref(db, 'friends/' + phone), {
-      name: name, userId: uid, phone: phone, address: address, registeredAt: Date.now()
+    update(ref(db, 'friends/' + phone), {
+      name: name, userId: uid, phone: phone, address: address
     }).then(() => {
       document.getElementById('name').value = '';
       document.getElementById('phone').value = '';
